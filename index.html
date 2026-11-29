@@ -818,6 +818,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
   <symbol id="i-lcheck" viewBox="0 0 24 24"><path d="m4 6.5 1.6 1.6L8.5 5M4 12.5l1.6 1.6 2.9-3.1M4 18.5l1.6 1.6 2.9-3.1M11.5 7h8.5M11.5 13h8.5M11.5 19h8.5"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
   <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8.5V4h10v4.5M7 17h10v4H7v-4ZM4.5 8.5h15a1.5 1.5 0 0 1 1.5 1.5v6h-4M4.5 8.5A1.5 1.5 0 0 0 3 10v6h4"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5.5h16v11H9.5l-4 3.5v-3.5H4v-11Z"/></symbol>
 </svg>
 
 <!-- Login -->
@@ -939,6 +940,14 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
         <span class="cc-sub">Rekap bukti transfer untuk dicetak</span>
         <span class="cc-meta" id="mRt"></span>
         <span class="pillg cc-go" style="--g1:#ff9ad5;--g2:#ffd27a">Buka</span>
+      </button>
+      <button class="ccard" type="button" data-go="tmHome" style="--g1:#6adf8f;--g2:#2bd1a8">
+        <span class="cc-icons"><span class="cic" style="--n:0"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg></span><span class="cic" style="--n:1"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg></span><span class="cic" style="--n:2"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span></span>
+        <span class="cc-ico1"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg></span>
+        <strong>Telemarketing</strong>
+        <span class="cc-sub">Template chat WhatsApp per pangkalan</span>
+        <span class="cc-meta" id="mTm"></span>
+        <span class="pillg cc-go" style="--g1:#6adf8f;--g2:#2bd1a8">Buka</span>
       </button>
       </div>
       <span class="swh r" id="swhR" aria-hidden="true"><svg viewBox="0 0 44 40" aria-hidden="true"><path d="M5 8l9 12-9 12"/><path d="M17 8l9 12-9 12"/><path d="M29 8l9 12-9 12"/></svg></span>
@@ -1319,6 +1328,34 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
     </div>
     <button class="btn-reset" type="button" id="rtMarkBtn">Tandai sudah dicetak</button>
     <button class="btn-reset sc-del" type="button" id="rtDel">Hapus rekap ini</button>
+  </section>
+
+  <!-- Telemarketing: daftar pangkalan -->
+  <section id="vTmHome" hidden>
+    <div class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="sTm" type="search" placeholder="Cari pangkalan" aria-label="Cari pangkalan" autocomplete="off">
+    </div>
+    <ul class="stack" id="lTm"></ul>
+  </section>
+
+  <!-- Telemarketing: detail pangkalan -->
+  <section id="vTmDetail" hidden>
+    <div class="sc-head" id="tmHead"></div>
+    <label for="tmTpl">Template pesan</label>
+    <div class="seg" role="radiogroup" aria-labelledby="tmTpl" id="tmTplSeg">
+      <button type="button" role="radio" aria-checked="true" data-tpl="1">Penagihan</button>
+      <button type="button" role="radio" aria-checked="false" data-tpl="2">Ingatkan Jadwal</button>
+    </div>
+    <label for="tmTanggal" style="margin-top:12px">Tanggal</label>
+    <input class="field" id="tmTanggal" type="date">
+    <label for="tmQty" style="margin-top:12px">Jumlah Tabung</label>
+    <input class="field" id="tmQty" type="number" inputmode="numeric" min="0" placeholder="Contoh: 80">
+    <label for="tmPreview" style="margin-top:12px">Pratinjau pesan (bisa diedit manual)</label>
+    <textarea class="pstext" id="tmPreview" spellcheck="false"></textarea>
+    <div class="actions">
+      <button class="btn primary" type="button" id="tmSendBtn">Kirim ke WhatsApp</button>
+    </div>
   </section>
 </div>
 
@@ -1978,9 +2015,9 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
   function mkFold(on) { if (homeMk) homeMk.classList.toggle('folded', !!on); if ($('homeMascotBox')) $('homeMascotBox').classList.toggle('folded', !!on); }
   /* ---------- Navigasi ---------- */
   var view = 'home', curId = null;
-  var VIEWS = { home: 'vHome', pmList: 'vPmList', pjList: 'vPjList', detail: 'vDetail', pjDetail: 'vDetail', hasil: 'vHasil', daftar: 'vDaftar', psHome: 'vPsHome', psList: 'vPsList', psDetail: 'vPsDetail', psAlias: 'vPsAlias', psPaste: 'vPsPaste', psBayar: 'vPsBayar', psSaldo: 'vPsSaldo', psSaldoDet: 'vPsSaldoDet', psEdit: 'vPsEdit', rkHome: 'vRkHome', rkInput: 'vRkInput', rkData: 'vRkData', rkHasil: 'vRkHasil', scHome: 'vScHome', scPad: 'vScPad', rtHome: 'vRtHome', rtDetail: 'vRtDetail' };
-  var SECTIONS = ['vHome', 'vPmList', 'vPjList', 'vDetail', 'vHasil', 'vDaftar', 'vPsHome', 'vPsList', 'vPsDetail', 'vPsAlias', 'vPsPaste', 'vPsBayar', 'vPsSaldo', 'vPsSaldoDet', 'vPsEdit', 'vRkHome', 'vRkInput', 'vRkData', 'vRkHasil', 'vScHome', 'vScPad', 'vRtHome', 'vRtDetail'];
-  var PARENT = { pmList: 'home', pjList: 'home', detail: 'pmList', pjDetail: 'pjList', hasil: 'home', daftar: 'home', psHome: 'home', psList: 'psHome', psDetail: 'psList', psAlias: 'psHome', psPaste: 'psHome', psBayar: 'psHome', psSaldo: 'psHome', psSaldoDet: 'psSaldo', psEdit: 'psDetail', rkHome: 'home', rkInput: 'rkHome', rkData: 'rkHome', rkHasil: 'rkHome', scHome: 'home', scPad: 'scHome', rtHome: 'home', rtDetail: 'rtHome' };
+  var VIEWS = { home: 'vHome', pmList: 'vPmList', pjList: 'vPjList', detail: 'vDetail', pjDetail: 'vDetail', hasil: 'vHasil', daftar: 'vDaftar', psHome: 'vPsHome', psList: 'vPsList', psDetail: 'vPsDetail', psAlias: 'vPsAlias', psPaste: 'vPsPaste', psBayar: 'vPsBayar', psSaldo: 'vPsSaldo', psSaldoDet: 'vPsSaldoDet', psEdit: 'vPsEdit', rkHome: 'vRkHome', rkInput: 'vRkInput', rkData: 'vRkData', rkHasil: 'vRkHasil', scHome: 'vScHome', scPad: 'vScPad', rtHome: 'vRtHome', rtDetail: 'vRtDetail', tmHome: 'vTmHome', tmDetail: 'vTmDetail' };
+  var SECTIONS = ['vHome', 'vPmList', 'vPjList', 'vDetail', 'vHasil', 'vDaftar', 'vPsHome', 'vPsList', 'vPsDetail', 'vPsAlias', 'vPsPaste', 'vPsBayar', 'vPsSaldo', 'vPsSaldoDet', 'vPsEdit', 'vRkHome', 'vRkInput', 'vRkData', 'vRkHasil', 'vScHome', 'vScPad', 'vRtHome', 'vRtDetail', 'vTmHome', 'vTmDetail'];
+  var PARENT = { pmList: 'home', pjList: 'home', detail: 'pmList', pjDetail: 'pjList', hasil: 'home', daftar: 'home', psHome: 'home', psList: 'psHome', psDetail: 'psList', psAlias: 'psHome', psPaste: 'psHome', psBayar: 'psHome', psSaldo: 'psHome', psSaldoDet: 'psSaldo', psEdit: 'psDetail', rkHome: 'home', rkInput: 'rkHome', rkData: 'rkHome', rkHasil: 'rkHome', scHome: 'home', scPad: 'scHome', rtHome: 'home', rtDetail: 'rtHome', tmHome: 'home', tmDetail: 'tmHome' };
   function isDetail(v) { return v === 'detail' || v === 'pjDetail'; }
   function cur() { return view === 'pjDetail' ? LMAP[curId] : PMAP[curId]; }
   var CHEV = '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
@@ -2022,6 +2059,8 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
     if (v === 'scPad') { small = 'Scratchpad'; title = 'Checklist'; scBuilt = null; }
     if (v === 'rtHome') { small = 'Altan'; title = 'Rekap Transaksi'; }
     if (v === 'rtDetail') { small = 'Rekap Transaksi'; title = 'Rekap'; rtBuilt = null; }
+    if (v === 'tmHome') { small = 'Altan'; title = 'Telemarketing'; $('sTm').value = ''; }
+    if (v === 'tmDetail') { small = 'Telemarketing'; title = TM_MAP[curId] ? TM_MAP[curId].nama : ''; tmBuilt = null; }
     if (v === 'rkInput') { small = 'Rekonsiliasi'; title = 'Input data'; rkInputInit(mode === 'pop'); }
     if (v === 'rkData') { small = 'Rekonsiliasi'; title = 'Data masuk'; }
     if (v === 'rkHasil') { small = 'Rekonsiliasi'; title = 'Hasil rekonsiliasi'; }
@@ -2067,6 +2106,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
     carShow();
     scMeta();
     rtMeta();
+    tmMeta();
     var aktif = countAktif(), ina = DB.pangkalan.length - aktif;
     var nh = DB.hasil.filter(function (x) { return PMAP[x.pangkalan_id] && PMAP[x.pangkalan_id].aktif; }).length;
     var nj = loanList().length;
@@ -2099,6 +2139,8 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
     if (view === 'scPad') renderScPad();
     if (view === 'rtHome') renderRtList();
     if (view === 'rtDetail') renderRtDetail();
+    if (view === 'tmHome') renderTmList();
+    if (view === 'tmDetail') renderTmDetail();
     if (!$('ovPick').hidden) renderPick();
   }
 
@@ -5633,6 +5675,95 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
     window.print();
   }
   window.addEventListener('afterprint', function () { var a = $('rtPrintArea'); if (a) { a.innerHTML = ''; a.className = ''; } });
+
+  /* ---------- Telemarketing ---------- */
+  // Daftar statis nomor WhatsApp pangkalan. Tidak disimpan ke Supabase (tidak perlu sinkron antar perangkat).
+  var TM_RAW = [
+    ['Supar', '+62 889-8352-3466'], ['Brilian', '+62 859-5647-9558'], ['Atam', '+62 838-9654-7122'],
+    ['Alhikmah', '+62 821-5719-5857'], ['Hj Idah', '+62 813-9598-0970'], ['Ria', '+62 815-1748-3984'],
+    ['Gia & Nani Sur', '+62 853-1773-0590'], ['Siti Ayu', '+62 877-2761-2558'], ['Carkim & Safari', '+62 831-9285-3973'],
+    ['Pandu', '+62 812-2111-0303'], ['Sanusi', '+62 859-7507-0511'], ['Armawi', '+62 877-8903-8287'],
+    ['Hamdan', '+62 821-1525-2035'], ['Hj Aenah', '+62 812-8893-8914'], ['Irna', '+62 817-1759-6619'],
+    ['Entiwi', '+62 815-7267-6751'], ['Eem', '+62 853-2443-8760'], ['Naufal', '+62 819-3111-5528'],
+    ['Mutirah', '+62 852-8390-6672'], ['Dedi', '+62 813-1161-791'], ['Daman', '+62 851-2934-7869'],
+    ['Wandi', '+62 812-2393-4957'], ['Nung', '+62 823-1560-0044'], ['Farhan', '+62 852-2220-3901'],
+    ['Swendi', '+62 853-1409-3152'], ['Siti Pati', '+62 812-2181-5122'], ['Tarilah', '+62 853-1899-4982'],
+    ['Tarsana', '+62 853-5260-7621'], ['Nani Yunin', '+62 852-2221-1881'], ['Aisyah', '+62 831-9190-9911'],
+    ['Juroh', '+62 823-2012-2162'], ['Ryan', '+62 838-2458-6665'], ['Kardata', '+62 859-5910-1989'],
+    ['Saerah', '+62 852-2495-6028'], ['Taripah', '+62 878-2733-4940'], ['Bela', '+62 813-2290-819'],
+    ['Pendi', '+62 855-2094-4538'], ['Tarjani', '+62 812-2256-2711'], ['Catu', '+62 823-1837-3367']
+  ];
+  var TM_LIST = TM_RAW.map(function (x, i) { return { id: 'tm' + (i + 1), nama: x[0], wa: x[1].replace(/[^0-9]/g, '') }; });
+  var TM_MAP = {}; TM_LIST.forEach(function (p) { TM_MAP[p.id] = p; });
+  var TM_HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  var TM_BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  function tmToday() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function tmParseDate(s) { var p = (s || '').split('-'); if (p.length !== 3) return null; var d = new Date(+p[0], +p[1] - 1, +p[2]); return isNaN(d.getTime()) ? null : d; }
+  function tmFmtDate(d) { return d.getDate() + ' ' + TM_BULAN[d.getMonth()] + ' ' + d.getFullYear(); }
+  function tmMeta() { var m = $('mTm'); if (m) m.textContent = TM_LIST.length + ' pangkalan'; }
+  function tmFiltered(q) {
+    q = norm(q || '');
+    if (!q) return TM_LIST;
+    return TM_LIST.filter(function (p) { return norm(p.nama).indexOf(q) !== -1; });
+  }
+  function renderTmList() {
+    var items = tmFiltered($('sTm').value), ul = $('lTm');
+    ul.textContent = '';
+    if (!items.length) { ul.appendChild(el('li', 'none', 'Pangkalan tidak ditemukan.')); return; }
+    items.forEach(function (p) {
+      var li = el('li'), b = el('button', 'prow'); b.type = 'button';
+      var d = el('div');
+      d.appendChild(el('strong', null, p.nama));
+      d.appendChild(el('span', 'meta', '+' + p.wa));
+      b.appendChild(d);
+      b.insertAdjacentHTML('beforeend', CHEV);
+      b.addEventListener('click', function () { go('tmDetail', p.id); });
+      li.appendChild(b); ul.appendChild(li);
+    });
+  }
+  $('sTm').addEventListener('input', renderTmList);
+
+  function tmTemplate(no, p, d, qty) {
+    var hari = TM_HARI[d.getDay()], tgl = tmFmtDate(d), q = qty || '…';
+    if (no === '2') {
+      return 'Siang Bapak/Ibu ' + p.nama + '\nSekadar mengingatkan, untuk pangkalan ' + p.nama + ' hari ' + hari + ' (' + tgl + ') ada jadwal kiriman sebanyak ' + q + ' tabung ya.\nJika sudah mengirimkan bukti transfer, mohon dikirimkan ke sini juga ya. Terima kasih 🙏';
+    }
+    return 'Selamat pagi Bapak/Ibu,\nIzin menginformasikan untuk pangkalan ' + p.nama + ', pengiriman hari ' + hari + ' tanggal ' + tgl + ' sebanyak ' + q + ' tabung sampai saat ini bukti transfernya belum kami terima. Mohon untuk dapat segera mengirimkan bukti transfernya ya Bapak/Ibu. Terima kasih banyak atas kerja samanya 🙏😊';
+  }
+  var tmBuilt = null, tmTpl = '1';
+  function tmSetTpl(v) {
+    tmTpl = v;
+    Array.prototype.forEach.call($('tmTplSeg').querySelectorAll('button'), function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-tpl') === v)); });
+  }
+  Array.prototype.forEach.call($('tmTplSeg').querySelectorAll('[data-tpl]'), function (b) {
+    b.addEventListener('click', function () { tmSetTpl(b.getAttribute('data-tpl')); tmRefreshPreview(); });
+  });
+  function tmRefreshPreview() {
+    var p = TM_MAP[curId]; if (!p) return;
+    var d = tmParseDate($('tmTanggal').value) || new Date();
+    $('tmPreview').value = tmTemplate(tmTpl, p, d, $('tmQty').value.trim());
+  }
+  $('tmTanggal').addEventListener('input', tmRefreshPreview);
+  $('tmQty').addEventListener('input', tmRefreshPreview);
+  function renderTmDetail() {
+    var p = TM_MAP[curId];
+    if (!p) { if (curState.d > 0) history.back(); else go('tmHome', null, 'replace'); return; }
+    var hd = $('tmHead'); hd.textContent = '';
+    hd.appendChild(el('strong', '', p.nama));
+    hd.appendChild(el('p', '', 'WhatsApp +' + p.wa));
+    if (tmBuilt !== p.id) {
+      tmBuilt = p.id;
+      tmSetTpl('1');
+      $('tmTanggal').value = tmToday();
+      $('tmQty').value = '';
+      tmRefreshPreview();
+    }
+  }
+  $('tmSendBtn').addEventListener('click', function () {
+    var p = TM_MAP[curId]; if (!p) return;
+    var text = $('tmPreview').value;
+    window.open('https://wa.me/' + p.wa + '?text=' + encodeURIComponent(text), '_blank');
+  });
 
   /* ---------- Mulai ---------- */
   async function boot() {
