@@ -310,6 +310,12 @@ textarea.field { min-height: 92px; resize: vertical; }
 .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .seg button { height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); font-weight: 500; }
 .seg button[aria-checked="true"] { background: color-mix(in srgb, var(--accent) 22%, var(--bg)); border-color: var(--accent); color: var(--fg); }
+.chiprow { display: flex; flex-wrap: wrap; gap: 8px; }
+.chiprow button { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); font-weight: 500; font-size: 13px; }
+.chiprow button[aria-checked="true"] { background: color-mix(in srgb, var(--accent) 22%, var(--bg)); border-color: var(--accent); color: var(--fg); }
+.tm-row { display: flex; gap: 8px; margin-bottom: 8px; }
+.tm-row input { flex: 1; min-width: 0; }
+.tm-row .btn-reset { flex: 0 0 auto; padding: 0 10px; }
 .pickbtn { width: 100%; min-height: 46px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
 .pickbtn.placeholder { color: var(--fg-3); }
 .picklist { list-style: none; margin: 10px 0 0; padding: 0; max-height: 46vh; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
@@ -1343,15 +1349,18 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
   <!-- Telemarketing: detail pangkalan -->
   <section id="vTmDetail" hidden>
     <div class="sc-head" id="tmHead"></div>
-    <label for="tmTpl">Template pesan</label>
-    <div class="seg" role="radiogroup" aria-labelledby="tmTpl" id="tmTplSeg">
-      <button type="button" role="radio" aria-checked="true" data-tpl="1">Penagihan</button>
-      <button type="button" role="radio" aria-checked="false" data-tpl="2">Ingatkan Jadwal</button>
+    <div class="actions" style="justify-content:space-between;align-items:center;margin-top:12px">
+      <label style="margin:0">Template pesan</label>
+      <span>
+        <button class="btn-reset" type="button" id="tmTplEditBtn" title="Edit template ini">✎ Edit</button>
+        <button class="btn-reset" type="button" id="tmTplAddBtn" title="Tambah template baru">+ Baru</button>
+      </span>
     </div>
-    <label for="tmTanggal" style="margin-top:12px">Tanggal</label>
-    <input class="field" id="tmTanggal" type="date">
-    <label for="tmQty" style="margin-top:12px">Jumlah Tabung</label>
-    <input class="field" id="tmQty" type="number" inputmode="numeric" min="0" placeholder="Contoh: 80">
+    <p class="ban bad" id="tmTplMissing" hidden>Daftar template belum dipasang di database. Jalankan file 13-template.sql di Supabase.</p>
+    <div class="chiprow" role="radiogroup" aria-label="Template pesan" id="tmTplSeg"></div>
+    <label style="margin-top:12px">Rincian pengiriman (tanggal &amp; jumlah tabung)</label>
+    <div id="tmRows"></div>
+    <button class="btn-reset" type="button" id="tmAddRow">+ Tambah tanggal lain</button>
     <label for="tmPreview" style="margin-top:12px">Pratinjau pesan (bisa diedit manual)</label>
     <textarea class="pstext" id="tmPreview" spellcheck="false"></textarea>
     <div class="actions">
@@ -1371,6 +1380,24 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
     <p class="err" id="tmfErr" role="alert"></p>
     <div class="actions">
       <button class="btn" type="button" id="tmfDel" style="margin-right:auto" hidden>Hapus</button>
+      <button class="btn" type="button" data-close>Batal</button>
+      <button class="btn primary" type="submit">Simpan</button>
+    </div>
+  </form>
+</div>
+
+<!-- Telemarketing: tambah/ubah template -->
+<div class="overlay" id="ovTmTplForm" hidden>
+  <form class="dialog" id="tmTplFormEl" role="dialog" aria-modal="true" aria-labelledby="ttfTitle">
+    <h2 id="ttfTitle">Template</h2>
+    <label for="ttfNama">Nama template</label>
+    <input class="field text" id="ttfNama" type="text" autocomplete="off" placeholder="Contoh: Penagihan">
+    <label for="ttfIsi">Isi pesan</label>
+    <textarea class="pstext" id="ttfIsi" spellcheck="false" style="min-height:160px"></textarea>
+    <p class="hint">Kode yang bisa dipakai: [Nama Pangkalan], [Sapaan], [Sapaan!], [Hari], [Tanggal], [Jumlah Tabung], [Rincian Kirim] (daftar tanggal &amp; jumlah tabung; otomatis jadi beberapa baris kalau diisi lebih dari satu).</p>
+    <p class="err" id="ttfErr" role="alert"></p>
+    <div class="actions">
+      <button class="btn" type="button" id="ttfDel" style="margin-right:auto" hidden>Hapus</button>
       <button class="btn" type="button" data-close>Batal</button>
       <button class="btn primary" type="submit">Simpan</button>
     </div>
@@ -1825,6 +1852,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
     scLoad();
     rtLoad();
     tmLoad();
+    tmTplLoad();
   }
 
   /* ---------- Realtime ---------- */
@@ -1850,6 +1878,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
     scSubscribe();
     rtSubscribe();
     tmSubscribe();
+    tmTplSubscribe();
     channel.subscribe(function (status) {
       if (status === 'SUBSCRIBED') {
         setLive('on');
@@ -1862,7 +1891,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
   }
   function unsubscribe() {
     if (channel && sb) { try { sb.removeChannel(channel); } catch (e) {} }
-    channel = null; everSubscribed = false; scReset(); rtReset(); tmReset();
+    channel = null; everSubscribed = false; scReset(); rtReset(); tmReset(); tmTplReset();
   }
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden && sb && !$('appRoot').hidden) loadAll().catch(function () {});
@@ -2527,10 +2556,14 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
       if (r.error) throw r.error;
       if (r.data !== 'ok') { $('resetErr').textContent = codeMsg(r.data); shake($('resetForm')); return; }
       var p = PMAP[curId];
-      p.codes.forEach(function (c) { c.n = 0; ownMark[c.id] = true; });
+      p.codes.forEach(function (c) { c.n = 0; c.beku = false; ownMark[c.id] = true; });
+      // Lepas beku di kode pinjaman yang berasal dari kode pangkalan ini (ikut tersinkron di server).
+      var srcIds = {}; p.codes.forEach(function (c) { srcIds[c.id] = true; });
+      DB.kode_pinjaman.forEach(function (k) { if (k.kode_id && srcIds[k.kode_id]) { k.beku = false; ownMark[k.id] = true; } });
+      rebuild();
       closeOv('ovReset');
       renderDetail();
-      toast('Angka salin ' + p.name + ' direset');
+      toast('Angka salin & beku ' + p.name + ' direset');
     });
   });
 
@@ -3049,7 +3082,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
   });
 
   /* ---------- Overlay ---------- */
-  var ORDER = ['ovFreeze', 'ovBackup', 'ovPsBayar', 'ovPsLunas', 'ovPsLogin', 'ovDone', 'ovDeact', 'ovHapus', 'ovPick', 'ovConfirm', 'ovReset', 'ovInput', 'ovHasil', 'ovPang', 'ovPinjam', 'ovScAdj', 'ovRtEks', 'ovRtCal', 'ovTmForm'];
+  var ORDER = ['ovFreeze', 'ovBackup', 'ovPsBayar', 'ovPsLunas', 'ovPsLogin', 'ovDone', 'ovDeact', 'ovHapus', 'ovPick', 'ovConfirm', 'ovReset', 'ovInput', 'ovHasil', 'ovPang', 'ovPinjam', 'ovScAdj', 'ovRtEks', 'ovRtCal', 'ovTmForm', 'ovTmTplForm'];
   function openOv(id) { $(id).hidden = false; }
   function closeOv(id) { $(id).hidden = true; if (id === 'ovConfirm') pendingCopy = null; }
   Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (b) {
@@ -5837,28 +5870,156 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
     else if (view === 'tmHome') renderTmList();
   });
 
-  function tmTemplate(no, p, d, qty) {
-    var hari = TM_HARI[d.getDay()], tgl = tmFmtDate(d), q = qty || '…', g = tmGreet();
-    if (no === '2') {
-      return tmCap(g) + ' Bapak/Ibu ' + p.nama + '\nSekadar mengingatkan, untuk pangkalan ' + p.nama + ' hari ' + hari + ' (' + tgl + ') ada jadwal kiriman sebanyak ' + q + ' tabung ya.\nJika sudah mengirimkan bukti transfer, mohon dikirimkan ke sini juga ya. Terima kasih 🙏';
-    }
-    return 'Selamat ' + g + ' Bapak/Ibu,\nIzin menginformasikan untuk pangkalan ' + p.nama + ', pengiriman hari ' + hari + ' tanggal ' + tgl + ' sebanyak ' + q + ' tabung sampai saat ini bukti transfernya belum kami terima. Mohon untuk dapat segera mengirimkan bukti transfernya ya Bapak/Ibu. Terima kasih banyak atas kerja samanya 🙏😊';
+  /* Template pesan: disimpan di Supabase (tabel tm_template), bisa ditambah/diubah dari website. */
+  var TM_TPL_SEED = [
+    ['Penagihan', 'Selamat [Sapaan] Bapak/Ibu,\nIzin menginformasikan untuk pangkalan [Nama Pangkalan], pengiriman berikut sampai saat ini bukti transfernya belum kami terima:\n[Rincian Kirim]\nMohon untuk dapat segera mengirimkan bukti transfernya ya Bapak/Ibu. Terima kasih banyak atas kerja samanya 🙏😊'],
+    ['Ingatkan Jadwal', '[Sapaan!] Bapak/Ibu [Nama Pangkalan]\nSekadar mengingatkan, untuk pangkalan [Nama Pangkalan] hari [Hari] ([Tanggal]) ada jadwal kiriman sebanyak [Jumlah Tabung] tabung ya.\nJika sudah mengirimkan bukti transfer, mohon dikirimkan ke sini juga ya. Terima kasih 🙏']
+  ];
+  var TMTR = [], TM_TPL_LIST = [], TM_TPL_MAP = {};
+  var tmTplReady = false, tmTplMissing = false, tmTplChan = null, tmTplEver = false, tmTplSeeded = false;
+  function tmTplAssemble() {
+    TM_TPL_LIST = TMTR.slice().sort(function (a, b) { return (a.urut || 0) - (b.urut || 0); });
+    TM_TPL_MAP = {}; TM_TPL_LIST.forEach(function (t) { TM_TPL_MAP[t.id] = t; });
   }
-  var tmBuilt = null, tmTpl = '1';
-  function tmSetTpl(v) {
-    tmTpl = v;
-    Array.prototype.forEach.call($('tmTplSeg').querySelectorAll('button'), function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-tpl') === v)); });
+  async function tmTplSeedIfEmpty() {
+    if (tmTplSeeded || TMTR.length) return;
+    tmTplSeeded = true;
+    try {
+      var rows = TM_TPL_SEED.map(function (x, i) { return { nama: x[0], isi: x[1], urut: i + 1 }; });
+      var r = await sb.from('tm_template').insert(rows);
+      if (r.error) throw r.error;
+      await tmTplLoad();
+    } catch (e) { console.error(e); }
   }
-  Array.prototype.forEach.call($('tmTplSeg').querySelectorAll('[data-tpl]'), function (b) {
-    b.addEventListener('click', function () { tmSetTpl(b.getAttribute('data-tpl')); tmRefreshPreview(); });
+  async function tmTplLoad() {
+    try {
+      TMTR = await fetchAll('tm_template', 'urut', true); tmTplMissing = false; tmTplReady = true; tmTplAssemble();
+      if (!TMTR.length) { await tmTplSeedIfEmpty(); return; }
+    } catch (e) { tmTplMissing = true; tmTplReady = false; console.error(e); }
+    if (view === 'tmDetail') { renderTmTplChips(); tmRefreshPreview(); }
+  }
+  function tmTplApply(payload) {
+    var id = payload.eventType === 'DELETE' ? payload.old.id : payload.new.id, i = -1;
+    for (var k = 0; k < TMTR.length; k++) if (TMTR[k].id === id) { i = k; break; }
+    if (payload.eventType === 'DELETE') { if (i > -1) TMTR.splice(i, 1); }
+    else if (i > -1) TMTR[i] = Object.assign(TMTR[i], payload.new); else TMTR.push(payload.new);
+    tmTplAssemble();
+    if (view === 'tmDetail') { renderTmTplChips(); tmRefreshPreview(); }
+  }
+  function tmTplSubscribe() {
+    if (tmTplChan || !sb) return;
+    tmTplChan = sb.channel('altan-tm-tpl');
+    tmTplChan.on('postgres_changes', { event: '*', schema: 'public', table: 'tm_template' }, function (payload) { tmTplApply(payload); });
+    tmTplChan.subscribe(function (status) { if (status === 'SUBSCRIBED') { if (tmTplEver) tmTplLoad(); tmTplEver = true; } });
+  }
+  function tmTplReset() {
+    if (tmTplChan && sb) { try { sb.removeChannel(tmTplChan); } catch (e) {} }
+    tmTplChan = null; tmTplEver = false; tmTplReady = false; tmTplMissing = false; tmTplSeeded = false; TMTR = []; TM_TPL_LIST = []; TM_TPL_MAP = {};
+  }
+  function renderTmTplChips() {
+    var box = $('tmTplSeg'); box.textContent = '';
+    var mb = $('tmTplMissing'); if (mb) mb.hidden = !tmTplMissing;
+    if (!TM_TPL_LIST.length) return;
+    if (!TM_TPL_MAP[tmTpl]) tmTpl = TM_TPL_LIST[0].id;
+    TM_TPL_LIST.forEach(function (t) {
+      var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio');
+      b.setAttribute('aria-checked', String(t.id === tmTpl)); b.textContent = t.nama;
+      b.addEventListener('click', function () { tmTpl = t.id; renderTmTplChips(); tmRefreshPreview(); });
+      box.appendChild(b);
+    });
+  }
+  var tmTplEditId = null;
+  function openTmTplForm(t) {
+    tmTplEditId = t ? t.id : null;
+    $('ttfTitle').textContent = t ? 'Ubah template' : 'Template baru';
+    $('ttfNama').value = t ? t.nama : ''; $('ttfIsi').value = t ? t.isi : '';
+    $('ttfErr').textContent = ''; $('ttfDel').hidden = !t;
+    openOv('ovTmTplForm');
+  }
+  $('tmTplEditBtn').addEventListener('click', function () { var t = TM_TPL_MAP[tmTpl]; if (t) openTmTplForm(t); });
+  $('tmTplAddBtn').addEventListener('click', function () { openTmTplForm(null); });
+  $('tmTplFormEl').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var nama = $('ttfNama').value.trim(), isi = $('ttfIsi').value;
+    if (!nama) { $('ttfErr').textContent = 'Isi nama template.'; return; }
+    if (!isi.trim()) { $('ttfErr').textContent = 'Isi pesan tidak boleh kosong.'; return; }
+    try {
+      if (tmTplEditId) {
+        var r = await sb.from('tm_template').update({ nama: nama, isi: isi }).eq('id', tmTplEditId).select().single();
+        if (r.error) throw r.error;
+        var rec = null; for (var k = 0; k < TMTR.length; k++) if (TMTR[k].id === tmTplEditId) { rec = TMTR[k]; break; }
+        if (rec) Object.assign(rec, r.data); else TMTR.push(r.data);
+      } else {
+        var maxU = 0; TMTR.forEach(function (x) { if ((x.urut || 0) > maxU) maxU = x.urut; });
+        var r2 = await sb.from('tm_template').insert({ nama: nama, isi: isi, urut: maxU + 1 }).select().single();
+        if (r2.error) throw r2.error;
+        TMTR.push(r2.data); tmTpl = r2.data.id;
+      }
+      tmTplAssemble(); closeOv('ovTmTplForm');
+      renderTmTplChips(); tmRefreshPreview();
+      toast('Template disimpan');
+    } catch (err) { console.error(err); $('ttfErr').textContent = 'Gagal menyimpan. Periksa koneksi.'; }
   });
+  $('ttfDel').addEventListener('click', async function () {
+    if (!tmTplEditId) return;
+    if (TM_TPL_LIST.length <= 1) { $('ttfErr').textContent = 'Minimal harus ada 1 template.'; return; }
+    var r = await sb.from('tm_template').delete().eq('id', tmTplEditId);
+    if (r.error) { toast('Gagal menghapus. Periksa koneksi.', true); return; }
+    var gid = tmTplEditId;
+    TMTR = TMTR.filter(function (x) { return x.id !== gid; });
+    tmTplAssemble(); closeOv('ovTmTplForm');
+    if (tmTpl === gid) tmTpl = TM_TPL_LIST[0] ? TM_TPL_LIST[0].id : null;
+    renderTmTplChips(); tmRefreshPreview();
+    toast('Template dihapus');
+  });
+
+  /* Rincian pengiriman: bisa lebih dari satu tanggal+jumlah tabung (untuk menagih beberapa tanggal sekaligus). */
+  var tmEntries = [];
+  function tmRenderRows() {
+    var box = $('tmRows'); box.textContent = '';
+    tmEntries.forEach(function (en, i) {
+      var row = el('div', 'tm-row');
+      var di = document.createElement('input'); di.type = 'date'; di.className = 'field'; di.value = en.tanggal;
+      di.addEventListener('input', function () { en.tanggal = di.value; tmRefreshPreview(); });
+      var qi = document.createElement('input'); qi.type = 'number'; qi.className = 'field'; qi.min = '0'; qi.inputMode = 'numeric'; qi.placeholder = 'Jumlah tabung'; qi.value = en.qty;
+      qi.addEventListener('input', function () { en.qty = qi.value; tmRefreshPreview(); });
+      row.appendChild(di); row.appendChild(qi);
+      if (tmEntries.length > 1) {
+        var rm = document.createElement('button'); rm.type = 'button'; rm.className = 'btn-reset'; rm.textContent = '×'; rm.setAttribute('aria-label', 'Hapus baris tanggal ini');
+        rm.addEventListener('click', function () { tmEntries.splice(i, 1); tmRenderRows(); tmRefreshPreview(); });
+        row.appendChild(rm);
+      }
+      box.appendChild(row);
+    });
+  }
+  $('tmAddRow').addEventListener('click', function () {
+    var last = tmEntries[tmEntries.length - 1];
+    tmEntries.push({ tanggal: last ? last.tanggal : tmToday(), qty: '' });
+    tmRenderRows(); tmRefreshPreview();
+  });
+
+  function tmApplyTokens(isi, p, entries) {
+    var g = tmGreet(), first = entries[0] || { tanggal: tmToday(), qty: '' };
+    var d0 = tmParseDate(first.tanggal) || new Date();
+    var rincian = entries.map(function (e) {
+      var d = tmParseDate(e.tanggal) || new Date();
+      return '- ' + TM_HARI[d.getDay()] + ', ' + tmFmtDate(d) + ': ' + (e.qty || '…') + ' tabung';
+    }).join('\n');
+    return isi
+      .split('[Nama Pangkalan]').join(p.nama)
+      .split('[Sapaan!]').join(tmCap(g))
+      .split('[Sapaan]').join(g)
+      .split('[Hari]').join(TM_HARI[d0.getDay()])
+      .split('[Tanggal]').join(tmFmtDate(d0))
+      .split('[Jumlah Tabung]').join(first.qty || '…')
+      .split('[Rincian Kirim]').join(rincian);
+  }
+  var tmBuilt = null, tmTpl = null;
   function tmRefreshPreview() {
     var p = TM_MAP[curId]; if (!p) return;
-    var d = tmParseDate($('tmTanggal').value) || new Date();
-    $('tmPreview').value = tmTemplate(tmTpl, p, d, $('tmQty').value.trim());
+    var t = TM_TPL_MAP[tmTpl];
+    $('tmPreview').value = t ? tmApplyTokens(t.isi, p, tmEntries) : '';
   }
-  $('tmTanggal').addEventListener('input', tmRefreshPreview);
-  $('tmQty').addEventListener('input', tmRefreshPreview);
   function renderTmDetail() {
     var p = TM_MAP[curId];
     if (!p) { if (!tmReady) return; if (curState.d > 0) history.back(); else go('tmHome', null, 'replace'); return; }
@@ -5870,11 +6031,12 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
     hd.appendChild(ub);
     if (tmBuilt !== p.id) {
       tmBuilt = p.id;
-      tmSetTpl('1');
-      $('tmTanggal').value = tmToday();
-      $('tmQty').value = '';
-      tmRefreshPreview();
+      if (TM_TPL_LIST.length) tmTpl = TM_TPL_LIST[0].id;
+      tmEntries = [{ tanggal: tmToday(), qty: '' }];
+      tmRenderRows();
     }
+    renderTmTplChips();
+    tmRefreshPreview();
   }
   $('tmSendBtn').addEventListener('click', function () {
     var p = TM_MAP[curId]; if (!p) return;
