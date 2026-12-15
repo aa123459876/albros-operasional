@@ -120,7 +120,7 @@ button:disabled { opacity: .55; cursor: default; }
 .gate-fld input { text-align: center; letter-spacing: .04em; }
 #gateKode { font-family: var(--font-mono); font-size: 22px; letter-spacing: .3em; text-align: center; }
 .gate-waitmsg { margin: 0; color: var(--fg-2); font-size: 14px; }
-.gate-countdown { font-family: var(--font-mono); font-size: 32px; font-weight: 600; color: var(--accent); letter-spacing: .02em; }
+.gate-countdown { font-family: var(--font-mono); font-size: 15px; font-weight: 600; color: var(--fg-2); letter-spacing: .02em; }
 
 /* Bubble antrean token, khusus master: tidak meniru komponen menu lain */
 .gbub { position: relative; flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; border: 0; background: linear-gradient(135deg, #ffd166, #ff6b8b); color: #1f1e1d; box-shadow: 0 0 0 0 rgba(255, 140, 120, .55); animation: gbubPulse 2.1s ease-in-out infinite; }
@@ -895,22 +895,18 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
 
   <div class="gate-center" id="gateCenter">
     <h1 class="login-title gate-title">Altan Operasional</h1>
-    <p class="gate-sub">Akses website ini memakai token. Minta token, lalu masukkan kode yang diberikan admin.</p>
     <div class="gate-stage" id="gateAsk">
       <label class="fld gate-fld"><span>Nama Anda</span><input id="gateNama" type="text" maxlength="60" autocomplete="name" placeholder="Nama Anda"></label>
-      <button class="btn primary pill" type="button" id="gateAskBtn">Minta Token Akses</button>
+      <button class="btn primary pill" type="button" id="gateAskBtn">Request Authenticated</button>
       <p class="err" id="gateAskErr" role="alert"></p>
     </div>
     <div class="gate-stage" id="gateWait" hidden>
-      <p class="gate-waitmsg">Menunggu persetujuan admin&hellip;</p>
+      <p class="gate-waitmsg" id="gateWaitMsg">Menunggu persetujuan admin&hellip;</p>
       <div class="gate-countdown" id="gateCountdown">60 detik</div>
-      <button class="btn-reset" type="button" id="gateCancelBtn">Batalkan</button>
-    </div>
-    <div class="gate-stage" id="gateCode" hidden>
-      <p class="gate-waitmsg">Disetujui. Masukkan 4 digit kode dari admin.</p>
       <label class="fld gate-fld"><span>Kode token</span><input id="gateKode" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code" placeholder="0000"></label>
       <button class="btn primary pill" type="button" id="gateCodeBtn">Masuk</button>
       <p class="err" id="gateCodeErr" role="alert"></p>
+      <button class="btn-reset" type="button" id="gateCancelBtn">Batalkan</button>
     </div>
   </div>
 </main>
@@ -1773,7 +1769,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
 <!-- Bekukan / lepas beku -->
 <div class="overlay" id="ovFreeze" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="fzTitle">
-    <h2 id="fzTitle">Bekukan kode ini?</h2>
+    <h2 id="fzTitle">Limit kode ini?</h2>
     <p id="fzText"></p>
     <div class="actions">
       <button class="btn" type="button" data-close>Tidak</button>
@@ -1783,21 +1779,6 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
 </div>
 
 <!-- Unduh Excel (butuh kode) -->
-<div class="overlay" id="ovBackup" hidden>
-  <form class="dialog" id="backupForm" role="dialog" aria-modal="true" aria-labelledby="bkTitle">
-    <h2 id="bkTitle">Unduh file Excel</h2>
-    <p>Semua data disimpan ke satu file Excel. Masukkan kode untuk melanjutkan.</p>
-    <label for="backupCode">Kode</label>
-    <input class="field" id="backupCode" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off">
-    <p class="err" id="backupErr" role="alert"></p>
-    <p class="hint">Kodenya sama dengan kode reset.</p>
-    <div class="actions">
-      <button class="btn" type="button" data-close>Batal</button>
-      <button class="btn primary" type="submit" id="backupGo">Unduh</button>
-    </div>
-  </form>
-</div>
-
 <!-- Stok 0 -->
 <div class="overlay" id="ovDone" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dnTitle">
@@ -1892,8 +1873,8 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
   function codeMeta(p) {
     if (!p.codes.length) return 'Belum ada kode';
     var act = activeOf(p).length, fz = p.codes.length - act;
-    if (!act) return 'Semua ' + fz + ' kode beku';
-    return act + ' kode, putaran ' + Math.min(minCount(p) + 1, LIMIT + 1) + (fz ? ', ' + fz + ' beku' : '');
+    if (!act) return 'Semua ' + fz + ' kode dilimit';
+    return act + ' kode, putaran ' + Math.min(minCount(p) + 1, LIMIT + 1) + (fz ? ', ' + fz + ' dilimit' : '');
   }
   function filtered(q, aktif) {
     var nq = norm(q);
@@ -1999,7 +1980,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
     if (s === 'terlalu_banyak') return 'Terlalu banyak percobaan salah. Coba lagi dalam 10 menit.';
     if (s === 'belum_diatur') return 'Kode belum diatur di database. Lihat panduan pemasangan.';
     if (s === 'masih_aktif') return 'Pangkalan harus dinonaktifkan dulu.';
-    if (s === 'belum_beku') return 'Kode harus dibekukan dulu sebelum dihapus.';
+    if (s === 'belum_beku') return 'Kode harus dilimit dulu sebelum dihapus.';
     if (s === 'tidak_ada') return 'Kode ini sudah tidak ada.';
     return 'Gagal. Coba lagi.';
   }
@@ -2311,16 +2292,16 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
   var trayEl = el('div', 'tray');
   trayEl.setAttribute('data-beku', '0');
   trayEl.innerHTML =
-    '<button class="act act-vip" type="button" data-act="vip" aria-label="Tandai VIP" title="Tandai VIP" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button>' +
-    '<button class="act act-freeze" type="button" data-act="freeze" aria-label="Bekukan kode" title="Bekukan kode"><svg class="ic" aria-hidden="true"><use href="#i-snow"/></svg></button>' +
-    '<button class="act act-unfreeze" type="button" data-act="unfreeze" aria-label="Lepas beku" title="Lepas beku"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg></button>' +
+    '<button class="act act-vip" type="button" data-act="vip" aria-label="Tandai Mikro" title="Tandai Mikro" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button>' +
+    '<button class="act act-freeze" type="button" data-act="freeze" aria-label="Limit kode" title="Limit kode"><svg class="ic" aria-hidden="true"><use href="#i-snow"/></svg></button>' +
+    '<button class="act act-unfreeze" type="button" data-act="unfreeze" aria-label="Lepas limit" title="Lepas limit"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg></button>' +
     '<button class="act act-hapus" type="button" data-act="hapus" aria-label="Hapus kode" title="Hapus kode"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></button>';
   function syncTray(c) {
     var v = trayEl.querySelector('.act-vip');
     trayEl.setAttribute('data-beku', c.beku ? '1' : '0');
     v.setAttribute('aria-pressed', String(!!c.vip));
-    v.setAttribute('aria-label', c.vip ? 'Lepas tanda VIP' : 'Tandai VIP');
-    v.setAttribute('title', c.vip ? 'Lepas tanda VIP' : 'Tandai VIP');
+    v.setAttribute('aria-label', c.vip ? 'Lepas tanda Mikro' : 'Tandai Mikro');
+    v.setAttribute('title', c.vip ? 'Lepas tanda Mikro' : 'Tandai Mikro');
   }
   function closeTray() {
     if (!openRow) return;
@@ -2377,8 +2358,8 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
     cw.appendChild(el('div', 'code', c.code));
     var tg = el('div', 'tags');
     tg.appendChild(el('span', 'tag-next', 'Berikutnya'));
-    tg.appendChild(el('span', 'tag-vip', '★ VIP'));
-    tg.appendChild(el('span', 'tag-beku', 'Beku'));
+    tg.appendChild(el('span', 'tag-vip', '★ Mikro'));
+    tg.appendChild(el('span', 'tag-beku', 'Limit'));
     cw.appendChild(tg);
     li.appendChild(cw);
     var right = el('div', 'right');
@@ -2458,8 +2439,8 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
       $('roundMeta').textContent = '';
       $('roundBar').style.width = '0%';
     } else if (!total) {
-      $('roundTitle').textContent = 'Semua kode beku';
-      $('roundMeta').textContent = 'Tambah kode baru, atau lepas beku salah satunya';
+      $('roundTitle').textContent = 'Semua kode dilimit';
+      $('roundMeta').textContent = 'Tambah kode baru, atau lepas limit salah satunya';
       $('roundBar').style.width = '0%';
     } else if (min >= LIMIT) {
       $('roundTitle').textContent = 'Semua kode sudah ' + LIMIT + '×';
@@ -2467,7 +2448,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
       $('roundBar').style.width = '100%';
     } else {
       $('roundTitle').textContent = 'Putaran ' + (min + 1);
-      $('roundMeta').textContent = done + ' dari ' + total + ' kode sudah disalin' + (frozen ? ', ' + frozen + ' beku' : '');
+      $('roundMeta').textContent = done + ' dari ' + total + ' kode sudah disalin' + (frozen ? ', ' + frozen + ' dilimit' : '');
       $('roundBar').style.width = Math.round((done / total) * 100) + '%';
     }
   }
@@ -2536,7 +2517,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
   async function doCopy(id) {
     var p = cur(), c = codeOf(p, id);
     if (!c || copying[id]) return;
-    if (c.beku) { toast('Kode ini dibekukan, tidak bisa disalin.', true); return; }
+    if (c.beku) { toast('Kode ini dilimit, tidak bisa disalin.', true); return; }
     copying[id] = true;
     try {
       var ok = await writeClip(c.code);
@@ -2545,7 +2526,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
       if (r.error || r.data == null) {
         await loadAll().catch(function () {});
         var c2 = codeOf(cur(), id);
-        toast(c2 && c2.beku ? 'Kode ini sudah dibekukan di perangkat lain. Angka tidak bertambah.' : 'Kode tersalin, tapi angka belum tercatat di server. Tekan Salin lagi.', true);
+        toast(c2 && c2.beku ? 'Kode ini sudah dilimit di perangkat lain. Angka tidak bertambah.' : 'Kode tersalin, tapi angka belum tercatat di server. Tekan Salin lagi.', true);
         return;
       }
       ownMark[id] = true;
@@ -2564,7 +2545,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
   function tryCopy(id) {
     var p = cur(), c = codeOf(p, id);
     if (!c) return;
-    if (c.beku) { toast('Kode ini dibekukan, tidak bisa disalin.', true); return; }
+    if (c.beku) { toast('Kode ini dilimit, tidak bisa disalin.', true); return; }
     var min = minCount(p);
     if (c.n > min) {
       pendingCopy = id;
@@ -2592,7 +2573,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
   var frzId = null, frzTo = true;
   function askFreeze(c, to) {
     frzId = c.id; frzTo = to;
-    $('fzTitle').textContent = to ? 'Bekukan kode ini?' : 'Lepas beku kode ini?';
+    $('fzTitle').textContent = to ? 'Limit kode ini?' : 'Lepas limit kode ini?';
     $('fzText').textContent = to
       ? 'Kode ' + c.code + ' tidak bisa disalin lagi dan dilewati dari "Berikutnya". Gunakan untuk kode yang sudah tidak terpakai.'
       : 'Kode ' + c.code + ' bisa disalin lagi dan masuk hitungan "Berikutnya".';
@@ -2616,7 +2597,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
     guarded(async function () {
       var c = codeOf(cur(), frzId);
       if (!c) { closeOv('ovFreeze'); return; }
-      await saveCodeFlag(c, { beku: frzTo }, frzTo ? 'Kode dibekukan' : 'Beku dilepas');
+      await saveCodeFlag(c, { beku: frzTo }, frzTo ? 'Kode dilimit' : 'Limit dilepas');
     });
   });
   trayEl.addEventListener('click', function (e) {
@@ -2627,7 +2608,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
     if (act === 'freeze') askFreeze(c, true);
     else if (act === 'unfreeze') askFreeze(c, false);
     else if (act === 'hapus') openHapusKode(c, p);
-    else if (act === 'vip') guarded(function () { return saveCodeFlag(c, { vip: !c.vip }, c.vip ? 'Tanda VIP dilepas' : 'Ditandai VIP'); });
+    else if (act === 'vip') guarded(function () { return saveCodeFlag(c, { vip: !c.vip }, c.vip ? 'Tanda Mikro dilepas' : 'Ditandai Mikro'); });
   });
 
   /* Reset */
@@ -2653,7 +2634,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
       rebuild();
       closeOv('ovReset');
       renderDetail();
-      toast('Angka salin & beku ' + p.name + ' direset');
+      toast('Angka salin & limit ' + p.name + ' direset');
     });
   });
 
@@ -3120,11 +3101,11 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
       await loadAll();
       var sheetP = [['Nama pangkalan', 'Keterangan', 'Status']];
       DB.pangkalan.slice().sort(byName).forEach(function (p) { sheetP.push([p.name, p.note, p.aktif ? 'Aktif' : 'Nonaktif']); });
-      var sheetK = [['Pangkalan', 'Kode pelanggan', 'Jumlah salin', 'Beku', 'VIP']];
+      var sheetK = [['Pangkalan', 'Kode pelanggan', 'Jumlah salin', 'Limit', 'Mikro']];
       DB.pangkalan.slice().sort(byName).forEach(function (p) { p.codes.forEach(function (c) { sheetK.push([p.name, String(c.code), c.n, c.beku ? 'Ya' : '', c.vip ? 'Ya' : '']); }); });
       var sheetH = [['Pangkalan', 'Stok tabung', 'PT / Non PT', 'Dicatat']];
       DB.hasil.forEach(function (h) { var p = PMAP[h.pangkalan_id]; sheetH.push([p ? p.name : '', h.stok, h.pt, h.created_at]); });
-      var sheetJ = [['Peminjam', 'Dipinjam dari', 'Kode pelanggan', 'Jumlah salin', 'Beku', 'VIP']];
+      var sheetJ = [['Peminjam', 'Dipinjam dari', 'Kode pelanggan', 'Jumlah salin', 'Limit', 'Mikro']];
       Object.keys(LMAP).map(function (k) { return LMAP[k]; }).sort(byName).forEach(function (l) {
         l.codes.forEach(function (c) { sheetJ.push([l.name, l.sumberName, String(c.code), c.n, c.beku ? 'Ya' : '', c.vip ? 'Ya' : '']); });
       });
@@ -3141,24 +3122,8 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
       toast('Gagal membuat file Excel. Periksa koneksi lalu coba lagi.', true);
     }
   }
-  digits($('backupCode'));
   $('backupLink').addEventListener('click', function () {
-    backupKind = 'map';
-    $('backupCode').value = ''; $('backupErr').textContent = '';
-    openOv('ovBackup'); $('backupCode').focus();
-  });
-  $('backupForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-    guarded(async function () {
-      var code = $('backupCode').value.trim();
-      if (!code) { $('backupErr').textContent = 'Masukkan kode.'; shake($('backupForm')); return; }
-      var r = await sb.rpc('verifikasi_kode', { p_code: code });
-      if (r.error) throw r.error;
-      if (r.data !== 'ok') { $('backupErr').textContent = codeMsg(r.data); shake($('backupForm')); return; }
-      closeOv('ovBackup');
-      toast('Menyiapkan file Excel');
-      if (backupKind === 'rk') await runRkBackup(); else await runBackup();
-    });
+    guarded(async function () { toast('Menyiapkan file Excel'); await runBackup(); });
   });
 
   /* ---------- FAB ---------- */
@@ -3172,7 +3137,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
   });
 
   /* ---------- Overlay ---------- */
-  var ORDER = ['ovFreeze', 'ovBackup', 'ovPsBayar', 'ovPsLunas', 'ovPsLogin', 'ovDone', 'ovDeact', 'ovHapus', 'ovPick', 'ovConfirm', 'ovReset', 'ovInput', 'ovHasil', 'ovPang', 'ovPinjam', 'ovScAdj', 'ovRtEks', 'ovRtCal', 'ovTmForm', 'ovTmTplForm'];
+  var ORDER = ['ovFreeze', 'ovPsBayar', 'ovPsLunas', 'ovPsLogin', 'ovDone', 'ovDeact', 'ovHapus', 'ovPick', 'ovConfirm', 'ovReset', 'ovInput', 'ovHasil', 'ovPang', 'ovPinjam', 'ovScAdj', 'ovRtEks', 'ovRtCal', 'ovTmForm', 'ovTmTplForm'];
   function openOv(id) { $(id).hidden = false; }
   function closeOv(id) { $(id).hidden = true; if (id === 'ovConfirm') pendingCopy = null; }
   Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (b) {
@@ -4919,9 +4884,9 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
   }
 
   /* ----- Unduh Excel ----- */
-  var backupKind = 'map';
-  function rkAskBackup() { backupKind = 'rk'; $('backupCode').value = ''; $('backupErr').textContent = ''; openOv('ovBackup'); $('backupCode').focus(); }
-  $('rkBackupLink').addEventListener('click', rkAskBackup);
+  $('rkBackupLink').addEventListener('click', function () {
+    guarded(async function () { toast('Menyiapkan file Excel'); await runRkBackup(); });
+  });
   async function runRkBackup() {
     try {
       if (!window.XLSX) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
@@ -6143,7 +6108,6 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
   function gShowStage(stage) {
     $('gateAsk').hidden = stage !== 'ask';
     $('gateWait').hidden = stage !== 'wait';
-    $('gateCode').hidden = stage !== 'code';
   }
   $('masterFab').addEventListener('click', function () {
     var pop = $('masterPop');
@@ -6171,8 +6135,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
       var row = payload.new;
       if (!gReq || row.id !== gReq.id) return;
       if (row.status === 'approved') {
-        clearInterval(gTickT);
-        gShowStage('code');
+        $('gateWaitMsg').textContent = 'Disetujui. Masukkan kode dari admin.';
         $('gateKode').value = '';
         $('gateKode').focus();
       } else if (row.status === 'ditolak') {
@@ -6211,6 +6174,8 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
         var ins = await sb.from('permintaan_token').insert({ nama: nama }).select().single();
         if (ins.error) throw ins.error;
         gReq = ins.data;
+        $('gateWaitMsg').textContent = 'Menunggu persetujuan admin…';
+        $('gateKode').value = ''; $('gateCodeErr').textContent = '';
         gShowStage('wait');
         gTick();
         clearInterval(gTickT);
@@ -6352,16 +6317,26 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
   ['input', 'paste'].forEach(function (ev) { document.addEventListener(ev, idleActivity, true); });
 
   /* ---------- Mulai ---------- */
+  // Jaga-jaga koneksi lambat: jangan pernah biarkan layar kosong menunggu jaringan.
+  function withTimeout(p, ms) {
+    return new Promise(function (resolve, reject) {
+      var done = false;
+      var t = setTimeout(function () { if (!done) { done = true; reject(new Error('timeout')); } }, ms);
+      p.then(function (v) { if (!done) { done = true; clearTimeout(t); resolve(v); } },
+             function (e) { if (!done) { done = true; clearTimeout(t); reject(e); } });
+    });
+  }
   async function boot() {
     if (!configured) { showLogin('Website belum disambungkan ke Supabase. Isi config.js sesuai panduan.'); return; }
     if (!sb) { showLogin('Pustaka gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.'); return; }
     sb.auth.onAuthStateChange(function (event) { if (event === 'SIGNED_OUT' && !$('appRoot').hidden) stopApp(); });
+    showLogin(); // tampilkan dulu agar layar tidak pernah kosong selama menunggu jaringan
     var r;
-    try { r = await sb.auth.getSession(); } catch (e) { r = null; }
+    try { r = await withTimeout(sb.auth.getSession(), 12000); } catch (e) { r = null; }
     if (r && r.data && r.data.session) {
-      var mr = await sb.rpc('is_master').catch(function () { return { data: false }; });
+      var mr = await withTimeout(sb.rpc('is_master'), 12000).catch(function () { return { data: false }; });
       if (mr && mr.data === true) { startApp(); return; }
-      var pr = await sb.rpc('tamu_perpanjang').catch(function () { return { data: false }; });
+      var pr = await withTimeout(sb.rpc('tamu_perpanjang'), 12000).catch(function () { return { data: false }; });
       if (pr && pr.data === true) { startApp(); return; }
     }
     showLogin();
