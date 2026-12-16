@@ -1792,6 +1792,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
 </div>
 
 <div class="toast" id="toast" hidden role="status"></div>
+<pre id="dbgLog" hidden style="position:fixed;left:8px;bottom:8px;max-width:94vw;max-height:40vh;overflow:auto;background:rgba(0,0,0,.88);color:#8f8;font:11px/1.4 monospace;padding:8px 10px;border-radius:8px;z-index:99999;white-space:pre-wrap;"></pre>
 <div class="wm" aria-hidden="true">©Mr.vin</div>
 <div id="rtPrintArea" aria-hidden="true"></div>
 
@@ -1803,6 +1804,24 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
   var LIMIT = 4;
   var EMAIL_DOMAIN = '@albros.app';
   var $ = function (id) { return document.getElementById(id); };
+  // Panel diagnostik sementara: membantu menelusuri bug tanpa perlu buka console browser.
+  function dbg(msg) {
+    try {
+      var p = document.getElementById('dbgLog');
+      if (!p) return;
+      p.hidden = false;
+      var t = new Date().toLocaleTimeString('id-ID');
+      p.textContent += '[' + t + '] ' + msg + '\n';
+      p.scrollTop = p.scrollHeight;
+    } catch (e) {}
+  }
+  window.addEventListener('error', function (e) {
+    dbg('ERROR JS: ' + (e.message || e.error) + (e.filename ? ' @' + e.filename + ':' + e.lineno : ''));
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    var r = e.reason;
+    dbg('ERROR PROMISE: ' + (r && r.message ? r.message : JSON.stringify(r)));
+  });
   function el(tag, cls, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -2094,12 +2113,21 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
     homeIntro();
     go('home', null, 'replace');
     history.pushState(curState, ''); /* entri cadangan: tombol kembali di menu utama menutup kotak dulu */
-    var mr = await sb.rpc('is_master').catch(function () { return { data: false }; });
-    isMaster = !!(mr && mr.data === true);
-    if (isMaster) { gMasterSubscribe(); gMasterLoad().catch(function () {}); } else { gMasterUnsub(); }
+    dbg('startApp: mulai');
     idleStart();
-    try { await loadAll(); } catch (e) { console.error(e); toast('Gagal memuat data. Periksa koneksi lalu muat ulang.', true); }
+    // Jalankan sejajar (bukan berurutan): kalau salah satu macet/timeout, yang lain tetap jalan.
     subscribe();
+    var loadP = loadAll().then(function () { dbg('startApp: loadAll selesai, pangkalan=' + DB.pangkalan.length); })
+      .catch(function (e) { console.error(e); dbg('startApp: loadAll GAGAL: ' + (e && e.message)); toast('Gagal memuat data. Periksa koneksi lalu muat ulang.', true); });
+    var masterP = withTimeout(sb.rpc('is_master'), 12000)
+      .catch(function (e) { dbg('startApp: is_master GAGAL/timeout: ' + (e && e.message)); return { data: false }; })
+      .then(function (mr) {
+        isMaster = !!(mr && mr.data === true);
+        dbg('startApp: isMaster = ' + isMaster);
+        if (isMaster) { gMasterSubscribe(); gMasterLoad().catch(function (e) { dbg('startApp: gMasterLoad GAGAL: ' + (e && e.message)); }); } else { gMasterUnsub(); }
+      });
+    await Promise.all([loadP, masterP]);
+    dbg('startApp: selesai');
   }
   function stopApp() {
     psWipe();
@@ -6353,18 +6381,22 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
     });
   }
   async function boot() {
-    if (!configured) { showLogin('Website belum disambungkan ke Supabase. Isi config.js sesuai panduan.'); return; }
-    if (!sb) { showLogin('Pustaka gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.'); return; }
-    sb.auth.onAuthStateChange(function (event) { if (event === 'SIGNED_OUT' && !$('appRoot').hidden) stopApp(); });
+    dbg('boot: mulai');
+    if (!configured) { showLogin('Website belum disambungkan ke Supabase. Isi config.js sesuai panduan.'); dbg('boot: config.js belum diisi'); return; }
+    if (!sb) { showLogin('Pustaka gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.'); dbg('boot: supabase-js gagal dimuat'); return; }
+    sb.auth.onAuthStateChange(function (event) { dbg('authStateChange: ' + event); if (event === 'SIGNED_OUT' && !$('appRoot').hidden) stopApp(); });
     showLogin(); // tampilkan dulu agar layar tidak pernah kosong selama menunggu jaringan
     var r;
-    try { r = await withTimeout(sb.auth.getSession(), 12000); } catch (e) { r = null; }
+    try { r = await withTimeout(sb.auth.getSession(), 12000); dbg('boot: getSession ok, ada sesi = ' + !!(r && r.data && r.data.session)); } catch (e) { r = null; dbg('boot: getSession GAGAL/timeout: ' + (e && e.message)); }
     if (r && r.data && r.data.session) {
-      var mr = await withTimeout(sb.rpc('is_master'), 12000).catch(function () { return { data: false }; });
-      if (mr && mr.data === true) { startApp(); return; }
-      var pr = await withTimeout(sb.rpc('tamu_perpanjang'), 12000).catch(function () { return { data: false }; });
-      if (pr && pr.data === true) { startApp(); return; }
+      var mr = await withTimeout(sb.rpc('is_master'), 12000).catch(function (e) { dbg('boot: is_master GAGAL/timeout: ' + (e && e.message)); return { data: false }; });
+      dbg('boot: is_master = ' + JSON.stringify(mr && mr.data) + (mr && mr.error ? ' error=' + mr.error.message : ''));
+      if (mr && mr.data === true) { dbg('boot: masuk sebagai master, panggil startApp()'); startApp(); return; }
+      var pr = await withTimeout(sb.rpc('tamu_perpanjang'), 12000).catch(function (e) { dbg('boot: tamu_perpanjang GAGAL/timeout: ' + (e && e.message)); return { data: false }; });
+      dbg('boot: tamu_perpanjang = ' + JSON.stringify(pr && pr.data));
+      if (pr && pr.data === true) { dbg('boot: sesi tamu masih aktif, panggil startApp()'); startApp(); return; }
     }
+    dbg('boot: tidak ada sesi aktif, tampilkan gate login');
     showLogin();
   }
   boot();
