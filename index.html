@@ -1927,9 +1927,12 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
     dirty = true;
     scheduleRender();
   }
+  var subAttempt = 0, subWatchdog = 0, subRetryT = 0;
   function subscribe() {
     if (channel) return;
+    clearTimeout(subWatchdog); clearTimeout(subRetryT);
     channel = sb.channel('albros-app');
+    var mine = channel;
     ['pangkalan', 'kode', 'hasil', 'pinjaman', 'kode_pinjaman'].forEach(function (t) {
       channel.on('postgres_changes', { event: '*', schema: 'public', table: t }, function (payload) { applyChange(t, payload); });
     });
@@ -1937,17 +1940,40 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
     rtSubscribe();
     tmSubscribe();
     tmTplSubscribe();
+    // Jaga-jaga: kalau status tidak pernah dilaporkan sama sekali (koneksi tersangkut),
+    // jangan biarkan indikator "Menyambung" selamanya — anggap gagal lalu coba lagi.
+    subWatchdog = setTimeout(function () {
+      if (channel !== mine) return;
+      setLive('off');
+      retrySubscribe();
+    }, 9000);
     channel.subscribe(function (status) {
+      if (channel !== mine) return;
       if (status === 'SUBSCRIBED') {
+        clearTimeout(subWatchdog);
+        subAttempt = 0;
         setLive('on');
         if (everSubscribed) loadAll().catch(function () {});
         everSubscribed = true;
       } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+        clearTimeout(subWatchdog);
         setLive('off');
+        retrySubscribe();
       }
     });
   }
+  function retrySubscribe() {
+    if (!sb || $('appRoot').hidden) return;
+    unsubscribe();
+    subAttempt++;
+    var delay = Math.min(3000 * subAttempt, 15000);
+    clearTimeout(subRetryT);
+    subRetryT = setTimeout(function () {
+      if (sb && !$('appRoot').hidden && !channel) subscribe();
+    }, delay);
+  }
   function unsubscribe() {
+    clearTimeout(subWatchdog); clearTimeout(subRetryT);
     if (channel && sb) { try { sb.removeChannel(channel); } catch (e) {} }
     channel = null; everSubscribed = false; scReset(); rtReset(); tmReset(); tmTplReset();
   }
