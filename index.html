@@ -1991,10 +1991,16 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
       if (sb && !$('appRoot').hidden && !channel) subscribe();
     }, delay);
   }
+  var unsubscribing = false;
   function unsubscribe() {
+    if (unsubscribing) return; // jaga-jaga: removeChannel bisa memicu status callback secara langsung, cegah lingkaran tanpa henti
+    unsubscribing = true;
     clearTimeout(subWatchdog); clearTimeout(subRetryT);
-    if (channel && sb) { try { sb.removeChannel(channel); } catch (e) {} }
-    channel = null; everSubscribed = false; scReset(); rtReset(); tmReset(); tmTplReset();
+    var old = channel;
+    channel = null; // dikosongkan DULU, sebelum removeChannel, supaya callback status lama tidak memicu retry lagi
+    everSubscribed = false; scReset(); rtReset(); tmReset(); tmTplReset();
+    if (old && sb) { try { sb.removeChannel(old); } catch (e) {} }
+    unsubscribing = false;
   }
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden && sb && !$('appRoot').hidden) loadAll().catch(function () {});
