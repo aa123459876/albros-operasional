@@ -101,44 +101,6 @@ button:disabled { opacity: .55; cursor: default; }
 .live.on i { background: var(--t1); }
 .live.off i { background: var(--danger); }
 
-/* Master login: ikon kecil pojok kanan atas */
-.masterFab { position: fixed; top: max(14px, env(safe-area-inset-top, 0px)); right: 16px; z-index: 30; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--fg-2); box-shadow: 0 4px 14px rgba(0,0,0,.35); transition: color .15s ease, border-color .15s ease, transform .15s ease; }
-.masterFab:hover { color: var(--fg); border-color: var(--accent); }
-.masterFab .ic { width: 18px; height: 18px; }
-.master-pop { position: fixed; top: calc(14px + 54px); right: 16px; z-index: 30; width: min(88vw, 340px); padding: 20px 18px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 16px 40px rgba(0,0,0,.5); animation: pop .18s ease-out; }
-.master-pop .login-art { width: min(34vw, 120px); margin: 0 auto 4px; }
-.master-pop .login-title { font-size: clamp(22px, 6vw, 28px); text-align: center; }
-.master-pop .login-hello { margin: 6px 0 16px; font-size: 14px; text-align: center; }
-.master-pop .login-form { max-width: none; }
-
-/* Pusat layar: alur minta token */
-.gate-center { width: 100%; max-width: 380px; display: grid; justify-items: center; row-gap: 14px; text-align: center; }
-.gate-title { font-size: clamp(28px, 8vw, 38px); }
-.gate-sub { margin: 0; color: var(--fg-2); font-size: 14px; max-width: 320px; }
-.gate-stage { width: 100%; display: grid; row-gap: 10px; }
-.gate-fld { width: 100%; }
-.gate-fld input { text-align: center; letter-spacing: .04em; }
-#gateKode { font-family: var(--font-mono); font-size: 22px; letter-spacing: .3em; text-align: center; }
-.gate-waitmsg { margin: 0; color: var(--fg-2); font-size: 14px; }
-.gate-countdown { font-family: var(--font-mono); font-size: 15px; font-weight: 600; color: var(--fg-2); letter-spacing: .02em; }
-
-/* Bubble antrean token, khusus master: tidak meniru komponen menu lain */
-.gbub { position: relative; flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; border: 0; background: linear-gradient(135deg, #ffd166, #ff6b8b); color: #1f1e1d; box-shadow: 0 0 0 0 rgba(255, 140, 120, .55); animation: gbubPulse 2.1s ease-in-out infinite; }
-.gbub .ic { width: 16px; height: 16px; stroke: #1f1e1d; }
-.gbub-n { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: var(--danger); color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--bg); }
-@keyframes gbubPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 140, 120, .55); } 50% { box-shadow: 0 0 0 7px rgba(255, 140, 120, 0); } }
-.gpanel { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 60px); right: 12px; left: 12px; margin: 0 auto; max-width: 400px; z-index: 29; background: var(--surface); border: 1px solid transparent; border-radius: 18px; background-image: linear-gradient(var(--surface), var(--surface)), linear-gradient(135deg, #ffd166, #ff6b8b); background-origin: border-box; background-clip: padding-box, border-box; box-shadow: 0 18px 44px rgba(0,0,0,.5); animation: pop .18s ease-out; max-height: 70vh; overflow: auto; }
-.gpanel-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 10px; }
-.gpanel-x { width: 28px; height: 28px; border-radius: 50%; border: 0; background: var(--surface-2); color: var(--fg-2); display: grid; place-items: center; font-size: 18px; line-height: 1; }
-.gpanel-list { list-style: none; margin: 0; padding: 0 12px 12px; display: grid; row-gap: 8px; }
-.gprow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; }
-.gprow strong { display: block; font-size: 14px; }
-.gprow .pm { display: block; font-size: 12px; color: var(--fg-3); }
-.gkode { display: block; margin-top: 4px; font-family: var(--font-mono); font-size: 18px; font-weight: 700; letter-spacing: .25em; color: var(--accent); }
-.gpactions { display: flex; gap: 6px; flex: none; }
-.gpactions button { height: 34px; padding: 0 10px; font-size: 12.5px; }
-.btn-ok { border-radius: 10px; border: 1px solid var(--t1); background: color-mix(in srgb, var(--t1) 18%, transparent); color: var(--t1); font-weight: 600; }
-
 /* Menu */
 .prow { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; text-align: left; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
 .prow:hover { background: var(--surface-2); }
@@ -867,12 +829,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
 
 <!-- Login -->
 <main class="login" id="login" hidden>
-  <button class="masterFab" id="masterFab" type="button" aria-label="Masuk sebagai master" title="Masuk sebagai master">
-    <svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>
-  </button>
-
-  <div class="master-pop" id="masterPop" hidden>
-    <div class="login-art" style="position:relative" aria-hidden="true"><div class="mascot-wrap"><svg class="mascot" id="loginMascot" viewBox="0 0 200 320" aria-hidden="true" focusable="false"><g class="m-grp"><g class="m-leg m-leg-l"><path d="M75 190 65 220 75 250 65 280 55 280 50 290 75 290 75 280Z"/><circle class="m-joint" cx="65" cy="220" r="4"/></g>
+  <div class="login-art" style="position:relative" aria-hidden="true"><div class="mascot-wrap"><svg class="mascot" id="loginMascot" viewBox="0 0 200 320" aria-hidden="true" focusable="false"><g class="m-grp"><g class="m-leg m-leg-l"><path d="M75 190 65 220 75 250 65 280 55 280 50 290 75 290 75 280Z"/><circle class="m-joint" cx="65" cy="220" r="4"/></g>
 <g class="m-leg m-leg-r"><path d="M125 190 135 220 125 250 135 280 145 280 150 290 125 290 125 280Z"/><circle class="m-joint" cx="135" cy="220" r="4"/></g>
 <g class="m-body"><rect x="50" y="50" width="100" height="130" rx="25" class="m-tank"/><path d="M50 85H150M50 145H150" class="m-band"/><path d="M65 180V190H135V180" class="m-base"/></g>
 <g class="m-head"><path d="M80 50V20H120V50M88 35H112M100 35V20M92 10H108M100 10V0" class="m-valve"/></g>
@@ -881,34 +838,16 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
 <g class="m-arm m-arm-r"><path d="M150 75 175 100 175 130 165 140M175 140C185 140 185 155 172 155M165 140C155 140 155 155 168 155"/></g>
 <g class="m-cover m-cover-l"><path d="M50 75 80 110 95 115"/></g>
 <g class="m-cover m-cover-r"><path d="M150 75 120 110 105 115"/></g></g></svg><p class="m-bubble" id="loginBubble"></p></div></div>
-    <form class="login-form" id="loginForm" autocomplete="on">
-      <h1 class="login-title" id="loginTitle">sign in to Altan</h1>
-      <p class="login-hello" id="loginHello"><span class="sr">halooww..</span><span id="helloText" aria-hidden="true"></span><i class="caret" id="caret" aria-hidden="true"></i></p>
-      <div class="fields">
-        <label class="fld"><span>User</span><input id="loginUser" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
-        <label class="fld"><span>Password</span><input id="loginPass" name="password" type="password" autocomplete="current-password" required></label>
-      </div>
-      <p class="err" id="loginErr" role="alert"></p>
-      <button class="btn primary pill" type="submit" id="loginBtn">Masuk</button>
-    </form>
-  </div>
-
-  <div class="gate-center" id="gateCenter">
-    <h1 class="login-title gate-title">Altan Operasional</h1>
-    <div class="gate-stage" id="gateAsk">
-      <label class="fld gate-fld"><span>Nama Anda</span><input id="gateNama" type="text" maxlength="60" autocomplete="name" placeholder="Nama Anda"></label>
-      <button class="btn primary pill" type="button" id="gateAskBtn">Request Authenticated</button>
-      <p class="err" id="gateAskErr" role="alert"></p>
+  <form class="login-form" id="loginForm" autocomplete="on">
+    <h1 class="login-title" id="loginTitle">sign in to Altan</h1>
+    <p class="login-hello" id="loginHello"><span class="sr">halooww..</span><span id="helloText" aria-hidden="true"></span><i class="caret" id="caret" aria-hidden="true"></i></p>
+    <div class="fields">
+      <label class="fld"><span>User</span><input id="loginUser" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+      <label class="fld"><span>Password</span><input id="loginPass" name="password" type="password" autocomplete="current-password" required></label>
     </div>
-    <div class="gate-stage" id="gateWait" hidden>
-      <p class="gate-waitmsg" id="gateWaitMsg">Menunggu persetujuan admin&hellip;</p>
-      <div class="gate-countdown" id="gateCountdown">60 detik</div>
-      <label class="fld gate-fld"><span>Kode token</span><input id="gateKode" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code" placeholder="0000"></label>
-      <button class="btn primary pill" type="button" id="gateCodeBtn">Masuk</button>
-      <p class="err" id="gateCodeErr" role="alert"></p>
-      <button class="btn-reset" type="button" id="gateCancelBtn">Batalkan</button>
-    </div>
-  </div>
+    <p class="err" id="loginErr" role="alert"></p>
+    <button class="btn primary pill" type="submit" id="loginBtn">Masuk</button>
+  </form>
 </main>
 
 <div class="homebg" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
@@ -923,19 +862,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
       <h1 id="barTitle">Menu</h1>
     </div>
     <span class="live" id="live"><i></i><span id="liveText">Menyambung</span></span>
-    <button class="gbub" id="gBubble" type="button" hidden aria-label="Permintaan token menunggu">
-      <svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>
-      <span class="gbub-n" id="gBubbleN">0</span>
-    </button>
   </header>
-
-  <div class="gpanel" id="gPanel" hidden>
-    <div class="gpanel-head">
-      <strong>Permintaan token</strong>
-      <button class="gpanel-x" id="gPanelClose" type="button" aria-label="Tutup">&times;</button>
-    </div>
-    <ul class="gpanel-list" id="gPanelList"></ul>
-  </div>
 
   <!-- Menu -->
   <section id="vHome" style="position:relative">
@@ -1769,7 +1696,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
 <!-- Bekukan / lepas beku -->
 <div class="overlay" id="ovFreeze" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="fzTitle">
-    <h2 id="fzTitle">Limit kode ini?</h2>
+    <h2 id="fzTitle">Bekukan kode ini?</h2>
     <p id="fzText"></p>
     <div class="actions">
       <button class="btn" type="button" data-close>Tidak</button>
@@ -1779,6 +1706,21 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
 </div>
 
 <!-- Unduh Excel (butuh kode) -->
+<div class="overlay" id="ovBackup" hidden>
+  <form class="dialog" id="backupForm" role="dialog" aria-modal="true" aria-labelledby="bkTitle">
+    <h2 id="bkTitle">Unduh file Excel</h2>
+    <p>Semua data disimpan ke satu file Excel. Masukkan kode untuk melanjutkan.</p>
+    <label for="backupCode">Kode</label>
+    <input class="field" id="backupCode" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off">
+    <p class="err" id="backupErr" role="alert"></p>
+    <p class="hint">Kodenya sama dengan kode reset.</p>
+    <div class="actions">
+      <button class="btn" type="button" data-close>Batal</button>
+      <button class="btn primary" type="submit" id="backupGo">Unduh</button>
+    </div>
+  </form>
+</div>
+
 <!-- Stok 0 -->
 <div class="overlay" id="ovDone" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dnTitle">
@@ -1873,8 +1815,8 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
   function codeMeta(p) {
     if (!p.codes.length) return 'Belum ada kode';
     var act = activeOf(p).length, fz = p.codes.length - act;
-    if (!act) return 'Semua ' + fz + ' kode dilimit';
-    return act + ' kode, putaran ' + Math.min(minCount(p) + 1, LIMIT + 1) + (fz ? ', ' + fz + ' dilimit' : '');
+    if (!act) return 'Semua ' + fz + ' kode beku';
+    return act + ' kode, putaran ' + Math.min(minCount(p) + 1, LIMIT + 1) + (fz ? ', ' + fz + ' beku' : '');
   }
   function filtered(q, aktif) {
     var nq = norm(q);
@@ -1927,12 +1869,9 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
     dirty = true;
     scheduleRender();
   }
-  var subAttempt = 0, subWatchdog = 0, subRetryT = 0;
   function subscribe() {
     if (channel) return;
-    clearTimeout(subWatchdog); clearTimeout(subRetryT);
     channel = sb.channel('albros-app');
-    var mine = channel;
     ['pangkalan', 'kode', 'hasil', 'pinjaman', 'kode_pinjaman'].forEach(function (t) {
       channel.on('postgres_changes', { event: '*', schema: 'public', table: t }, function (payload) { applyChange(t, payload); });
     });
@@ -1940,40 +1879,17 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
     rtSubscribe();
     tmSubscribe();
     tmTplSubscribe();
-    // Jaga-jaga: kalau status tidak pernah dilaporkan sama sekali (koneksi tersangkut),
-    // jangan biarkan indikator "Menyambung" selamanya — anggap gagal lalu coba lagi.
-    subWatchdog = setTimeout(function () {
-      if (channel !== mine) return;
-      setLive('off');
-      retrySubscribe();
-    }, 9000);
     channel.subscribe(function (status) {
-      if (channel !== mine) return;
       if (status === 'SUBSCRIBED') {
-        clearTimeout(subWatchdog);
-        subAttempt = 0;
         setLive('on');
         if (everSubscribed) loadAll().catch(function () {});
         everSubscribed = true;
       } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
-        clearTimeout(subWatchdog);
         setLive('off');
-        retrySubscribe();
       }
     });
   }
-  function retrySubscribe() {
-    if (!sb || $('appRoot').hidden) return;
-    unsubscribe();
-    subAttempt++;
-    var delay = Math.min(3000 * subAttempt, 15000);
-    clearTimeout(subRetryT);
-    subRetryT = setTimeout(function () {
-      if (sb && !$('appRoot').hidden && !channel) subscribe();
-    }, delay);
-  }
   function unsubscribe() {
-    clearTimeout(subWatchdog); clearTimeout(subRetryT);
     if (channel && sb) { try { sb.removeChannel(channel); } catch (e) {} }
     channel = null; everSubscribed = false; scReset(); rtReset(); tmReset(); tmTplReset();
   }
@@ -2006,7 +1922,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
     if (s === 'terlalu_banyak') return 'Terlalu banyak percobaan salah. Coba lagi dalam 10 menit.';
     if (s === 'belum_diatur') return 'Kode belum diatur di database. Lihat panduan pemasangan.';
     if (s === 'masih_aktif') return 'Pangkalan harus dinonaktifkan dulu.';
-    if (s === 'belum_beku') return 'Kode harus dilimit dulu sebelum dihapus.';
+    if (s === 'belum_beku') return 'Kode harus dibekukan dulu sebelum dihapus.';
     if (s === 'tidak_ada') return 'Kode ini sudah tidak ada.';
     return 'Gagal. Coba lagi.';
   }
@@ -2043,10 +1959,6 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
     lg.hidden = false;
     $('loginErr').textContent = msg || '';
     $('loginBtn').disabled = !sb;
-    $('gateAskErr').textContent = msg || '';
-    $('gateAskBtn').disabled = !sb;
-    $('masterPop').hidden = true;
-    gShowStage('ask');
     playIntro();
     mkJumpIn();
   }
@@ -2071,7 +1983,6 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
       } else {
         $('loginPass').value = '';
         mkWalkSuccess();
-        $('masterPop').hidden = true;
         $('login').classList.add('leaving');
         setTimeout(startApp, 480);
       }
@@ -2094,20 +2005,12 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
     homeIntro();
     go('home', null, 'replace');
     history.pushState(curState, ''); /* entri cadangan: tombol kembali di menu utama menutup kotak dulu */
-    var mr = await sb.rpc('is_master').catch(function () { return { data: false }; });
-    isMaster = !!(mr && mr.data === true);
-    if (isMaster) { gMasterSubscribe(); gMasterLoad().catch(function () {}); } else { gMasterUnsub(); }
-    idleStart();
     try { await loadAll(); } catch (e) { console.error(e); toast('Gagal memuat data. Periksa koneksi lalu muat ulang.', true); }
     subscribe();
   }
   function stopApp() {
     psWipe();
     unsubscribe();
-    gMasterUnsub();
-    gReqCancel();
-    idleStop();
-    isMaster = false;
     DB = emptyDB();
     rebuild();
     stopWatch();
@@ -2318,16 +2221,16 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
   var trayEl = el('div', 'tray');
   trayEl.setAttribute('data-beku', '0');
   trayEl.innerHTML =
-    '<button class="act act-vip" type="button" data-act="vip" aria-label="Tandai Mikro" title="Tandai Mikro" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button>' +
-    '<button class="act act-freeze" type="button" data-act="freeze" aria-label="Limit kode" title="Limit kode"><svg class="ic" aria-hidden="true"><use href="#i-snow"/></svg></button>' +
-    '<button class="act act-unfreeze" type="button" data-act="unfreeze" aria-label="Lepas limit" title="Lepas limit"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg></button>' +
+    '<button class="act act-vip" type="button" data-act="vip" aria-label="Tandai VIP" title="Tandai VIP" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button>' +
+    '<button class="act act-freeze" type="button" data-act="freeze" aria-label="Bekukan kode" title="Bekukan kode"><svg class="ic" aria-hidden="true"><use href="#i-snow"/></svg></button>' +
+    '<button class="act act-unfreeze" type="button" data-act="unfreeze" aria-label="Lepas beku" title="Lepas beku"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg></button>' +
     '<button class="act act-hapus" type="button" data-act="hapus" aria-label="Hapus kode" title="Hapus kode"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></button>';
   function syncTray(c) {
     var v = trayEl.querySelector('.act-vip');
     trayEl.setAttribute('data-beku', c.beku ? '1' : '0');
     v.setAttribute('aria-pressed', String(!!c.vip));
-    v.setAttribute('aria-label', c.vip ? 'Lepas tanda Mikro' : 'Tandai Mikro');
-    v.setAttribute('title', c.vip ? 'Lepas tanda Mikro' : 'Tandai Mikro');
+    v.setAttribute('aria-label', c.vip ? 'Lepas tanda VIP' : 'Tandai VIP');
+    v.setAttribute('title', c.vip ? 'Lepas tanda VIP' : 'Tandai VIP');
   }
   function closeTray() {
     if (!openRow) return;
@@ -2384,8 +2287,8 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
     cw.appendChild(el('div', 'code', c.code));
     var tg = el('div', 'tags');
     tg.appendChild(el('span', 'tag-next', 'Berikutnya'));
-    tg.appendChild(el('span', 'tag-vip', '★ Mikro'));
-    tg.appendChild(el('span', 'tag-beku', 'Limit'));
+    tg.appendChild(el('span', 'tag-vip', '★ VIP'));
+    tg.appendChild(el('span', 'tag-beku', 'Beku'));
     cw.appendChild(tg);
     li.appendChild(cw);
     var right = el('div', 'right');
@@ -2465,8 +2368,8 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
       $('roundMeta').textContent = '';
       $('roundBar').style.width = '0%';
     } else if (!total) {
-      $('roundTitle').textContent = 'Semua kode dilimit';
-      $('roundMeta').textContent = 'Tambah kode baru, atau lepas limit salah satunya';
+      $('roundTitle').textContent = 'Semua kode beku';
+      $('roundMeta').textContent = 'Tambah kode baru, atau lepas beku salah satunya';
       $('roundBar').style.width = '0%';
     } else if (min >= LIMIT) {
       $('roundTitle').textContent = 'Semua kode sudah ' + LIMIT + '×';
@@ -2474,7 +2377,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
       $('roundBar').style.width = '100%';
     } else {
       $('roundTitle').textContent = 'Putaran ' + (min + 1);
-      $('roundMeta').textContent = done + ' dari ' + total + ' kode sudah disalin' + (frozen ? ', ' + frozen + ' dilimit' : '');
+      $('roundMeta').textContent = done + ' dari ' + total + ' kode sudah disalin' + (frozen ? ', ' + frozen + ' beku' : '');
       $('roundBar').style.width = Math.round((done / total) * 100) + '%';
     }
   }
@@ -2543,7 +2446,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
   async function doCopy(id) {
     var p = cur(), c = codeOf(p, id);
     if (!c || copying[id]) return;
-    if (c.beku) { toast('Kode ini dilimit, tidak bisa disalin.', true); return; }
+    if (c.beku) { toast('Kode ini dibekukan, tidak bisa disalin.', true); return; }
     copying[id] = true;
     try {
       var ok = await writeClip(c.code);
@@ -2552,7 +2455,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
       if (r.error || r.data == null) {
         await loadAll().catch(function () {});
         var c2 = codeOf(cur(), id);
-        toast(c2 && c2.beku ? 'Kode ini sudah dilimit di perangkat lain. Angka tidak bertambah.' : 'Kode tersalin, tapi angka belum tercatat di server. Tekan Salin lagi.', true);
+        toast(c2 && c2.beku ? 'Kode ini sudah dibekukan di perangkat lain. Angka tidak bertambah.' : 'Kode tersalin, tapi angka belum tercatat di server. Tekan Salin lagi.', true);
         return;
       }
       ownMark[id] = true;
@@ -2571,7 +2474,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
   function tryCopy(id) {
     var p = cur(), c = codeOf(p, id);
     if (!c) return;
-    if (c.beku) { toast('Kode ini dilimit, tidak bisa disalin.', true); return; }
+    if (c.beku) { toast('Kode ini dibekukan, tidak bisa disalin.', true); return; }
     var min = minCount(p);
     if (c.n > min) {
       pendingCopy = id;
@@ -2599,7 +2502,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
   var frzId = null, frzTo = true;
   function askFreeze(c, to) {
     frzId = c.id; frzTo = to;
-    $('fzTitle').textContent = to ? 'Limit kode ini?' : 'Lepas limit kode ini?';
+    $('fzTitle').textContent = to ? 'Bekukan kode ini?' : 'Lepas beku kode ini?';
     $('fzText').textContent = to
       ? 'Kode ' + c.code + ' tidak bisa disalin lagi dan dilewati dari "Berikutnya". Gunakan untuk kode yang sudah tidak terpakai.'
       : 'Kode ' + c.code + ' bisa disalin lagi dan masuk hitungan "Berikutnya".';
@@ -2623,7 +2526,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
     guarded(async function () {
       var c = codeOf(cur(), frzId);
       if (!c) { closeOv('ovFreeze'); return; }
-      await saveCodeFlag(c, { beku: frzTo }, frzTo ? 'Kode dilimit' : 'Limit dilepas');
+      await saveCodeFlag(c, { beku: frzTo }, frzTo ? 'Kode dibekukan' : 'Beku dilepas');
     });
   });
   trayEl.addEventListener('click', function (e) {
@@ -2634,7 +2537,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
     if (act === 'freeze') askFreeze(c, true);
     else if (act === 'unfreeze') askFreeze(c, false);
     else if (act === 'hapus') openHapusKode(c, p);
-    else if (act === 'vip') guarded(function () { return saveCodeFlag(c, { vip: !c.vip }, c.vip ? 'Tanda Mikro dilepas' : 'Ditandai Mikro'); });
+    else if (act === 'vip') guarded(function () { return saveCodeFlag(c, { vip: !c.vip }, c.vip ? 'Tanda VIP dilepas' : 'Ditandai VIP'); });
   });
 
   /* Reset */
@@ -2660,7 +2563,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
       rebuild();
       closeOv('ovReset');
       renderDetail();
-      toast('Angka salin & limit ' + p.name + ' direset');
+      toast('Angka salin & beku ' + p.name + ' direset');
     });
   });
 
@@ -3127,11 +3030,11 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
       await loadAll();
       var sheetP = [['Nama pangkalan', 'Keterangan', 'Status']];
       DB.pangkalan.slice().sort(byName).forEach(function (p) { sheetP.push([p.name, p.note, p.aktif ? 'Aktif' : 'Nonaktif']); });
-      var sheetK = [['Pangkalan', 'Kode pelanggan', 'Jumlah salin', 'Limit', 'Mikro']];
+      var sheetK = [['Pangkalan', 'Kode pelanggan', 'Jumlah salin', 'Beku', 'VIP']];
       DB.pangkalan.slice().sort(byName).forEach(function (p) { p.codes.forEach(function (c) { sheetK.push([p.name, String(c.code), c.n, c.beku ? 'Ya' : '', c.vip ? 'Ya' : '']); }); });
       var sheetH = [['Pangkalan', 'Stok tabung', 'PT / Non PT', 'Dicatat']];
       DB.hasil.forEach(function (h) { var p = PMAP[h.pangkalan_id]; sheetH.push([p ? p.name : '', h.stok, h.pt, h.created_at]); });
-      var sheetJ = [['Peminjam', 'Dipinjam dari', 'Kode pelanggan', 'Jumlah salin', 'Limit', 'Mikro']];
+      var sheetJ = [['Peminjam', 'Dipinjam dari', 'Kode pelanggan', 'Jumlah salin', 'Beku', 'VIP']];
       Object.keys(LMAP).map(function (k) { return LMAP[k]; }).sort(byName).forEach(function (l) {
         l.codes.forEach(function (c) { sheetJ.push([l.name, l.sumberName, String(c.code), c.n, c.beku ? 'Ya' : '', c.vip ? 'Ya' : '']); });
       });
@@ -3148,8 +3051,24 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
       toast('Gagal membuat file Excel. Periksa koneksi lalu coba lagi.', true);
     }
   }
+  digits($('backupCode'));
   $('backupLink').addEventListener('click', function () {
-    guarded(async function () { toast('Menyiapkan file Excel'); await runBackup(); });
+    backupKind = 'map';
+    $('backupCode').value = ''; $('backupErr').textContent = '';
+    openOv('ovBackup'); $('backupCode').focus();
+  });
+  $('backupForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    guarded(async function () {
+      var code = $('backupCode').value.trim();
+      if (!code) { $('backupErr').textContent = 'Masukkan kode.'; shake($('backupForm')); return; }
+      var r = await sb.rpc('verifikasi_kode', { p_code: code });
+      if (r.error) throw r.error;
+      if (r.data !== 'ok') { $('backupErr').textContent = codeMsg(r.data); shake($('backupForm')); return; }
+      closeOv('ovBackup');
+      toast('Menyiapkan file Excel');
+      if (backupKind === 'rk') await runRkBackup(); else await runBackup();
+    });
   });
 
   /* ---------- FAB ---------- */
@@ -3163,7 +3082,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
   });
 
   /* ---------- Overlay ---------- */
-  var ORDER = ['ovFreeze', 'ovPsBayar', 'ovPsLunas', 'ovPsLogin', 'ovDone', 'ovDeact', 'ovHapus', 'ovPick', 'ovConfirm', 'ovReset', 'ovInput', 'ovHasil', 'ovPang', 'ovPinjam', 'ovScAdj', 'ovRtEks', 'ovRtCal', 'ovTmForm', 'ovTmTplForm'];
+  var ORDER = ['ovFreeze', 'ovBackup', 'ovPsBayar', 'ovPsLunas', 'ovPsLogin', 'ovDone', 'ovDeact', 'ovHapus', 'ovPick', 'ovConfirm', 'ovReset', 'ovInput', 'ovHasil', 'ovPang', 'ovPinjam', 'ovScAdj', 'ovRtEks', 'ovRtCal', 'ovTmForm', 'ovTmTplForm'];
   function openOv(id) { $(id).hidden = false; }
   function closeOv(id) { $(id).hidden = true; if (id === 'ovConfirm') pendingCopy = null; }
   Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (b) {
@@ -4910,9 +4829,9 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
   }
 
   /* ----- Unduh Excel ----- */
-  $('rkBackupLink').addEventListener('click', function () {
-    guarded(async function () { toast('Menyiapkan file Excel'); await runRkBackup(); });
-  });
+  var backupKind = 'map';
+  function rkAskBackup() { backupKind = 'rk'; $('backupCode').value = ''; $('backupErr').textContent = ''; openOv('ovBackup'); $('backupCode').focus(); }
+  $('rkBackupLink').addEventListener('click', rkAskBackup);
   async function runRkBackup() {
     try {
       if (!window.XLSX) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
@@ -6125,247 +6044,14 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
     window.open('https://wa.me/' + p.wa + '?text=' + encodeURIComponent(text), '_blank');
   });
 
-  /* ---------- Akses Token: login master (ikon) + login tamu (token) ---------- */
-  var isMaster = false;
-  var gReq = null;       /* { id, expires_at } permintaan token milik perangkat ini */
-  var gTickT = 0, gChan = null;
-  var gMasterChan = null, gPending = [];
-
-  function gShowStage(stage) {
-    $('gateAsk').hidden = stage !== 'ask';
-    $('gateWait').hidden = stage !== 'wait';
-  }
-  $('masterFab').addEventListener('click', function () {
-    var pop = $('masterPop');
-    pop.hidden = !pop.hidden;
-    if (!pop.hidden) { playIntro(); mkJumpIn(); }
-  });
-  document.addEventListener('click', function (e) {
-    var pop = $('masterPop');
-    if (pop.hidden) return;
-    if (pop.contains(e.target) || $('masterFab').contains(e.target)) return;
-    pop.hidden = true;
-  });
-  document.addEventListener('keydown', function (e) {
-    if (e.key !== 'Escape') return;
-    $('masterPop').hidden = true;
-    $('gPanel').hidden = true;
-  });
-
-  function gUnsub() { if (gChan && sb) { try { sb.removeChannel(gChan); } catch (e) {} } gChan = null; }
-  function gReqCancel() { clearInterval(gTickT); gUnsub(); gReq = null; }
-  function gSubscribe(id) {
-    gUnsub();
-    gChan = sb.channel('gate-' + id);
-    gChan.on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'permintaan_token', filter: 'id=eq.' + id }, function (payload) {
-      var row = payload.new;
-      if (!gReq || row.id !== gReq.id) return;
-      if (row.status === 'approved') {
-        $('gateWaitMsg').textContent = 'Disetujui. Masukkan kode dari admin.';
-        $('gateKode').value = '';
-        $('gateKode').focus();
-      } else if (row.status === 'ditolak') {
-        gReqCancel();
-        gShowStage('ask');
-        $('gateAskErr').textContent = 'Permintaan ditolak oleh admin.';
-      }
-    });
-    gChan.subscribe();
-  }
-  function gTick() {
-    if (!gReq) return;
-    var left = Math.max(0, Math.round((new Date(gReq.expires_at).getTime() - Date.now()) / 1000));
-    $('gateCountdown').textContent = left + ' detik';
-    if (left <= 0) {
-      gReqCancel();
-      gShowStage('ask');
-      $('gateAskErr').textContent = 'Permintaan kedaluwarsa. Minta token baru.';
-    }
-  }
-  try { var gSavedNama = localStorage.getItem('gateNama'); if (gSavedNama) $('gateNama').value = gSavedNama; } catch (e) {}
-  $('gateAskBtn').addEventListener('click', function () {
-    guarded(async function () {
-      $('gateAskErr').textContent = '';
-      var nama = $('gateNama').value.trim();
-      if (!nama) { $('gateAskErr').textContent = 'Isi nama Anda dulu.'; return; }
-      if (!sb) { $('gateAskErr').textContent = 'Koneksi belum siap. Muat ulang halaman.'; return; }
-      try { localStorage.setItem('gateNama', nama); } catch (e) {}
-      $('gateAskBtn').disabled = true;
-      try {
-        var sess = await sb.auth.getSession();
-        if (!sess.data.session) {
-          var a = await sb.auth.signInAnonymously();
-          if (a.error) throw a.error;
-        }
-        var ins = await sb.from('permintaan_token').insert({ nama: nama }).select().single();
-        if (ins.error) throw ins.error;
-        gReq = ins.data;
-        $('gateWaitMsg').textContent = 'Menunggu persetujuan admin…';
-        $('gateKode').value = ''; $('gateCodeErr').textContent = '';
-        gShowStage('wait');
-        gTick();
-        clearInterval(gTickT);
-        gTickT = setInterval(gTick, 1000);
-        gSubscribe(gReq.id);
-      } catch (e) {
-        console.error(e);
-        $('gateAskErr').textContent = 'Gagal mengirim permintaan. Periksa koneksi lalu coba lagi.';
-      }
-      $('gateAskBtn').disabled = false;
-    });
-  });
-  $('gateCancelBtn').addEventListener('click', function () { gReqCancel(); gShowStage('ask'); });
-  $('gateCodeBtn').addEventListener('click', function () {
-    guarded(async function () {
-      $('gateCodeErr').textContent = '';
-      var kode = $('gateKode').value.trim();
-      if (!gReq) { gShowStage('ask'); return; }
-      if (kode.length !== 4) { $('gateCodeErr').textContent = 'Masukkan 4 digit kode.'; return; }
-      var r = await sb.rpc('tamu_masuk', { p_id: gReq.id, p_kode: kode });
-      if (r.error) { $('gateCodeErr').textContent = 'Gagal memeriksa kode. Coba lagi.'; return; }
-      var d = r.data || {};
-      if (d.status === 'ok') {
-        gReqCancel();
-        toast('Berhasil masuk.');
-        startApp();
-      } else if (d.status === 'salah') {
-        $('gateCodeErr').textContent = 'Kode salah.' + (d.sisa != null ? ' Sisa percobaan: ' + d.sisa + '.' : '');
-      } else if (d.status === 'kadaluarsa' || d.status === 'terlalu_banyak') {
-        gReqCancel();
-        gShowStage('ask');
-        $('gateAskErr').textContent = d.status === 'terlalu_banyak' ? 'Terlalu banyak percobaan salah. Minta token baru.' : 'Token kedaluwarsa. Minta token baru.';
-      } else if (d.status === 'sudah_dipakai' || d.status === 'ditolak' || d.status === 'tidak_ada') {
-        gReqCancel();
-        gShowStage('ask');
-        $('gateAskErr').textContent = 'Permintaan tidak berlaku lagi. Minta token baru.';
-      } else {
-        $('gateCodeErr').textContent = 'Menunggu persetujuan admin.';
-      }
-    });
-  });
-
-  /* ---------- Bubble antrean token (khusus master) ---------- */
-  function gBubbleRender() {
-    var n = gPending.length;
-    $('gBubbleN').textContent = String(n);
-    $('gBubble').hidden = !isMaster || n === 0;
-  }
-  function gRelTime(ts) {
-    var s = Math.max(0, Math.round((Date.now() - new Date(ts).getTime()) / 1000));
-    if (s < 60) return s + ' detik lalu';
-    return Math.round(s / 60) + ' menit lalu';
-  }
-  function gRenderPanel() {
-    var ul = $('gPanelList');
-    ul.textContent = '';
-    if (!gPending.length) { ul.appendChild(el('li', 'none', 'Tidak ada permintaan menunggu.')); return; }
-    gPending.forEach(function (r) {
-      var li = el('li', 'gprow');
-      var info = el('div');
-      info.appendChild(el('strong', '', r.nama));
-      info.appendChild(el('span', 'pm', 'diminta ' + gRelTime(r.requested_at)));
-      li.appendChild(info);
-      var actions = el('div', 'gpactions');
-      var ok = el('button', 'btn-ok', 'Approve'); ok.type = 'button';
-      ok.addEventListener('click', function () {
-        guarded(async function () {
-          var rr = await sb.rpc('token_approve', { p_id: r.id });
-          if (rr.error) { toast('Gagal menyetujui.', true); return; }
-          var d = rr.data || {};
-          if (d.status === 'ok') {
-            info.appendChild(el('span', 'gkode', 'Kode: ' + d.kode));
-            ok.disabled = true; no.disabled = true;
-          } else {
-            toast('Permintaan ini sudah tidak berlaku.', true);
-          }
-        });
-      });
-      var no = el('button', 'btn-reset', 'Tolak'); no.type = 'button';
-      no.addEventListener('click', function () {
-        guarded(async function () { await sb.rpc('token_tolak', { p_id: r.id }); });
-      });
-      actions.appendChild(ok); actions.appendChild(no);
-      li.appendChild(actions);
-      ul.appendChild(li);
-    });
-  }
-  async function gMasterLoad() {
-    if (!isMaster) return;
-    var r = await sb.from('permintaan_token').select('*').eq('status', 'pending').order('requested_at', { ascending: true });
-    if (r.error) return;
-    gPending = r.data;
-    gBubbleRender();
-    if (!$('gPanel').hidden) gRenderPanel();
-  }
-  function gMasterSubscribe() {
-    if (gMasterChan || !sb) return;
-    gMasterChan = sb.channel('master-token');
-    gMasterChan.on('postgres_changes', { event: '*', schema: 'public', table: 'permintaan_token' }, function () {
-      gMasterLoad().catch(function () {});
-    });
-    gMasterChan.subscribe();
-  }
-  function gMasterUnsub() {
-    if (gMasterChan && sb) { try { sb.removeChannel(gMasterChan); } catch (e) {} }
-    gMasterChan = null;
-    gPending = [];
-    gBubbleRender();
-  }
-  $('gBubble').addEventListener('click', function () {
-    var p = $('gPanel');
-    p.hidden = !p.hidden;
-    if (!p.hidden) { gRenderPanel(); gMasterLoad().catch(function () {}); }
-  });
-  $('gPanelClose').addEventListener('click', function () { $('gPanel').hidden = true; });
-
-  /* ---------- Idle timeout 10 menit (semua akun), hanya dipicu input/salin ---------- */
-  var IDLE_MS = 10 * 60 * 1000;
-  var idleT = 0, idleLastExtend = 0;
-  function idleLogout() {
-    if ($('appRoot').hidden) return;
-    toast('Keluar otomatis karena tidak ada aktivitas selama 10 menit.');
-    sb.auth.signOut().catch(function () {});
-  }
-  function idleActivity() {
-    if ($('appRoot').hidden) return;
-    clearTimeout(idleT);
-    idleT = setTimeout(idleLogout, IDLE_MS);
-    if (!isMaster) {
-      var now = Date.now();
-      if (now - idleLastExtend > 55000) {
-        idleLastExtend = now;
-        sb.rpc('tamu_perpanjang').catch(function () {});
-      }
-    }
-  }
-  function idleStart() { idleLastExtend = 0; idleActivity(); }
-  function idleStop() { clearTimeout(idleT); }
-  ['input', 'paste'].forEach(function (ev) { document.addEventListener(ev, idleActivity, true); });
-
   /* ---------- Mulai ---------- */
-  // Jaga-jaga koneksi lambat: jangan pernah biarkan layar kosong menunggu jaringan.
-  function withTimeout(p, ms) {
-    return new Promise(function (resolve, reject) {
-      var done = false;
-      var t = setTimeout(function () { if (!done) { done = true; reject(new Error('timeout')); } }, ms);
-      p.then(function (v) { if (!done) { done = true; clearTimeout(t); resolve(v); } },
-             function (e) { if (!done) { done = true; clearTimeout(t); reject(e); } });
-    });
-  }
   async function boot() {
     if (!configured) { showLogin('Website belum disambungkan ke Supabase. Isi config.js sesuai panduan.'); return; }
     if (!sb) { showLogin('Pustaka gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.'); return; }
     sb.auth.onAuthStateChange(function (event) { if (event === 'SIGNED_OUT' && !$('appRoot').hidden) stopApp(); });
-    showLogin(); // tampilkan dulu agar layar tidak pernah kosong selama menunggu jaringan
     var r;
-    try { r = await withTimeout(sb.auth.getSession(), 12000); } catch (e) { r = null; }
-    if (r && r.data && r.data.session) {
-      var mr = await withTimeout(sb.rpc('is_master'), 12000).catch(function () { return { data: false }; });
-      if (mr && mr.data === true) { startApp(); return; }
-      var pr = await withTimeout(sb.rpc('tamu_perpanjang'), 12000).catch(function () { return { data: false }; });
-      if (pr && pr.data === true) { startApp(); return; }
-    }
-    showLogin();
+    try { r = await sb.auth.getSession(); } catch (e) { r = null; }
+    if (r && r.data && r.data.session) startApp(); else showLogin();
   }
   boot();
 })();
