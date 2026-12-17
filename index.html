@@ -51,34 +51,59 @@ button:disabled { opacity: .55; cursor: default; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .app { max-width: 560px; margin: 0 auto; padding-bottom: 120px; }
 
-/* Login */
-.login { min-height: 100vh; min-height: 100dvh; max-width: 960px; margin: 0 auto; display: grid; align-content: center; justify-items: center; row-gap: 6px; padding: 28px 0 56px; transition: opacity .22s ease; }
+/* Login: kartu neumorphism tunggal, tamu & master bergeser (slide) di dalamnya */
+body.login-light {
+  --bg: #e9e6dc;
+  --surface: #eeece2;
+  --surface-2: #e2dfd3;
+  --line: transparent;
+  --fg: #2b2a26;
+  --fg-2: #5d5b53;
+  --fg-3: #8d8a7e;
+  --accent: #2b2a26;
+  --ink: #f5f4ee;
+  --neu-d: rgba(146, 142, 124, .55);
+  --neu-l: rgba(255, 255, 255, .9);
+  color-scheme: light;
+}
+.login { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 28px 16px; transition: opacity .22s ease; }
 .login.leaving { opacity: 0; }
-.login-art { position: relative; width: min(44vw, 176px); aspect-ratio: 200 / 320; color: #6d6c65; --tank-fill: #30302e; --flame: var(--accent); aspect-ratio: 200 / 320; }
+.loginCard { position: relative; width: min(92vw, 400px); border-radius: 28px; padding: 30px 26px 26px; overflow: hidden; background: var(--surface); box-shadow: 10px 10px 24px var(--neu-d, rgba(0,0,0,.4)), -10px -10px 24px var(--neu-l, rgba(255,255,255,.04)); }
+.loginSlider { display: flex; width: 200%; transition: transform .6s cubic-bezier(.65,0,.3,1); }
+.login.show-master .loginSlider { transform: translateX(-50%); }
+.loginPanel { flex: 0 0 50%; width: 50%; min-width: 0; padding: 4px; display: grid; justify-items: center; row-gap: 14px; text-align: center; }
+.login-sub { margin: -8px 0 0; color: var(--fg-2); font-size: 13px; max-width: 300px; }
+.login-art { position: relative; width: min(38vw, 148px); aspect-ratio: 200 / 320; color: #6d6c65; --tank-fill: #30302e; --flame: var(--accent); }
+body.login-light .login-art { --tank-fill: #e2dfd3; color: #a7a393; }
 .login-art::before { content: ""; position: absolute; inset: -28% -70%; background: radial-gradient(closest-side, rgba(217, 119, 87, .26), rgba(217, 119, 87, 0)); pointer-events: none; }
 .login-art svg { position: relative; display: block; width: 100%; height: 100%; }
-.login-form { width: 100%; max-width: 380px; margin-top: 10px; text-align: center; }
-.login-title { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(34px, 10vw, 46px); line-height: 1.05; letter-spacing: -.02em; text-wrap: balance; }
+.login-form { width: 100%; max-width: 320px; margin-top: 2px; text-align: center; }
+.login-title { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: clamp(26px, 7vw, 32px); line-height: 1.1; letter-spacing: -.01em; text-wrap: balance; }
 .fade-in { animation: titleIn 1.6s ease-out both; }
 @keyframes titleIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.login-hello { margin: 10px 0 24px; min-height: 1.7em; font-size: 18px; color: var(--fg-2); }
+.login-hello { margin: 8px 0 20px; min-height: 1.7em; font-size: 14px; color: var(--fg-2); }
 .caret { display: inline-block; width: 2px; height: 1.05em; margin-left: 2px; vertical-align: -.16em; background: var(--accent); animation: blink 1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
-.fields { text-align: left; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); overflow: hidden; transition: border-color .15s ease; }
-.fields:focus-within { border-color: var(--accent); }
+.fields { text-align: left; border-radius: 16px; background: var(--surface); overflow: hidden; box-shadow: inset 4px 4px 10px var(--neu-d, rgba(0,0,0,.35)), inset -4px -4px 10px var(--neu-l, rgba(255,255,255,.04)); }
 .fld { display: block; padding: 10px 16px 9px; }
-.fld + .fld { border-top: 1px solid var(--line); }
+.fld + .fld { border-top: 1px solid color-mix(in srgb, var(--fg-3) 25%, transparent); }
 .fld > span { display: block; font-size: 12px; color: var(--fg-3); }
 .fld input { width: 100%; margin: 2px 0 0; padding: 0; border: 0; outline: 0; background: transparent; color: var(--fg); font: inherit; font-size: 17px; }
 .login-form .err { text-align: left; }
 .login-form .pill { margin-top: 10px; }
-@media (max-height: 700px) { .login-art { width: 112px; } }
-@media (min-width: 860px) {
-  .login { grid-template-columns: 1fr 1fr; column-gap: 56px; }
-  .login-art { width: 210px; justify-self: end; }
-  .login-form { justify-self: start; text-align: left; }
-}
+body.login-light .btn.pill { border: 0; box-shadow: 6px 6px 14px var(--neu-d), -6px -6px 14px var(--neu-l); }
+body.login-light .btn.pill:active { box-shadow: inset 4px 4px 9px var(--neu-d), inset -4px -4px 9px var(--neu-l); }
+@media (min-width: 480px) { .loginCard { width: min(88vw, 420px); padding: 36px 34px 30px; } }
 .wm { position: fixed; left: max(16px, calc((100vw - 560px) / 2)); bottom: calc(8px + env(safe-area-inset-bottom, 0px)); z-index: 15; font-size: 12px; letter-spacing: .02em; color: var(--fg); opacity: .2; pointer-events: none; user-select: none; -webkit-user-select: none; }
+/* Layar intro saat memuat data: menutupi app sampai data siap, lalu memudar halus */
+.introScreen { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; background: var(--bg); padding: 24px; transition: opacity .6s ease; }
+.introScreen.fade-out { opacity: 0; pointer-events: none; }
+.introScreen-inner { width: 100%; max-width: 360px; text-align: center; }
+.introScreen-title { margin: 0 0 14px; font-family: var(--font-display); font-weight: 600; font-size: clamp(26px, 7vw, 38px); color: var(--fg); opacity: 0; animation: introTitleIn 1.1s cubic-bezier(.16,1,.3,1) .05s forwards; }
+@keyframes introTitleIn { 0% { opacity: 0; letter-spacing: .5em; transform: translateY(10px); } 100% { opacity: 1; letter-spacing: .01em; transform: translateY(0); } }
+.introScreen-desc { min-height: 1.4em; margin: 0 0 22px; font-size: 14px; color: var(--fg-2); }
+.introScreen-bar { height: 5px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.introScreen-bar i { display: block; height: 100%; width: 0%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), #ff9a7a); transition: width 1.1s cubic-bezier(.3,.9,.3,1); }
 .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .ic { width: 22px; height: 22px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -101,19 +126,17 @@ button:disabled { opacity: .55; cursor: default; }
 .live.on i { background: var(--t1); }
 .live.off i { background: var(--danger); }
 
-/* Master login: ikon kecil pojok kanan atas */
-.masterFab { position: fixed; top: max(14px, env(safe-area-inset-top, 0px)); right: 16px; z-index: 30; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--fg-2); box-shadow: 0 4px 14px rgba(0,0,0,.35); transition: color .15s ease, border-color .15s ease, transform .15s ease; }
-.masterFab:hover { color: var(--fg); border-color: var(--accent); }
+/* Master login: ikon kecil pojok kanan atas kartu */
+.masterFab { position: absolute; top: 14px; right: 14px; z-index: 5; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; border: 0; background: var(--surface); color: var(--fg-2); box-shadow: 5px 5px 10px var(--neu-d, rgba(0,0,0,.4)), -5px -5px 10px var(--neu-l, rgba(255,255,255,.04)); transition: color .15s ease, transform .15s ease; }
+.masterFab:hover { color: var(--fg); }
+.masterFab:active { box-shadow: inset 3px 3px 7px var(--neu-d, rgba(0,0,0,.4)), inset -3px -3px 7px var(--neu-l, rgba(255,255,255,.04)); }
 .masterFab .ic { width: 18px; height: 18px; }
-.master-pop { position: fixed; top: calc(14px + 54px); right: 16px; z-index: 30; width: min(88vw, 340px); padding: 20px 18px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 16px 40px rgba(0,0,0,.5); animation: pop .18s ease-out; }
-.master-pop .login-art { width: min(34vw, 120px); margin: 0 auto 4px; }
-.master-pop .login-title { font-size: clamp(22px, 6vw, 28px); text-align: center; }
-.master-pop .login-hello { margin: 6px 0 16px; font-size: 14px; text-align: center; }
-.master-pop .login-form { max-width: none; }
+.masterBack { position: absolute; top: 14px; left: 14px; z-index: 5; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; border: 0; background: var(--surface); color: var(--fg-2); box-shadow: 5px 5px 10px var(--neu-d, rgba(0,0,0,.4)), -5px -5px 10px var(--neu-l, rgba(255,255,255,.04)); }
+.masterBack:hover { color: var(--fg); }
+.loginPanel-master { position: relative; padding-top: 30px; }
 
-/* Pusat layar: alur minta token */
-.gate-center { width: 100%; max-width: 380px; display: grid; justify-items: center; row-gap: 14px; text-align: center; }
-.gate-title { font-size: clamp(28px, 8vw, 38px); }
+/* Panel tamu: alur minta token */
+.gate-title { font-size: clamp(26px, 7vw, 32px); }
 .gate-sub { margin: 0; color: var(--fg-2); font-size: 14px; max-width: 320px; }
 .gate-stage { width: 100%; display: grid; row-gap: 10px; }
 .gate-fld { width: 100%; }
@@ -127,6 +150,9 @@ button:disabled { opacity: .55; cursor: default; }
 .gbub .ic { width: 16px; height: 16px; stroke: #1f1e1d; }
 .gbub-n { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: var(--danger); color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--bg); }
 @keyframes gbubPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 140, 120, .55); } 50% { box-shadow: 0 0 0 7px rgba(255, 140, 120, 0); } }
+/* Banner permanen (tidak ikut hilang seperti toast): selalu tampil di layar manapun selama ada permintaan menunggu */
+.gbanner { position: fixed; top: env(safe-area-inset-top, 0px); left: 50%; transform: translateX(-50%); z-index: 35; display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; padding: 10px 18px; border: 0; border-radius: 999px; background: linear-gradient(135deg, #ffd166, #ff6b8b); color: #1f1e1d; font-size: 13px; font-weight: 700; box-shadow: 0 10px 30px rgba(0,0,0,.45); animation: gbubPulse 2.1s ease-in-out infinite; max-width: calc(100vw - 24px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gbanner .ic { width: 16px; height: 16px; stroke: #1f1e1d; flex: none; }
 .gpanel { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 60px); right: 12px; left: 12px; margin: 0 auto; max-width: 400px; z-index: 29; background: var(--surface); border: 1px solid transparent; border-radius: 18px; background-image: linear-gradient(var(--surface), var(--surface)), linear-gradient(135deg, #ffd166, #ff6b8b); background-origin: border-box; background-clip: padding-box, border-box; box-shadow: 0 18px 44px rgba(0,0,0,.5); animation: pop .18s ease-out; max-height: 70vh; overflow: auto; }
 .gpanel-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 10px; }
 .gpanel-x { width: 28px; height: 28px; border-radius: 50%; border: 0; background: var(--surface-2); color: var(--fg-2); display: grid; place-items: center; font-size: 18px; line-height: 1; }
@@ -867,12 +893,35 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
 
 <!-- Login -->
 <main class="login" id="login" hidden>
-  <button class="masterFab" id="masterFab" type="button" aria-label="Masuk sebagai master" title="Masuk sebagai master">
-    <svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>
-  </button>
+  <div class="loginCard">
+    <button class="masterFab" id="masterFab" type="button" aria-label="Masuk sebagai master" title="Masuk sebagai master" aria-expanded="false">
+      <svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>
+    </button>
 
-  <div class="master-pop" id="masterPop" hidden>
-    <div class="login-art" style="position:relative" aria-hidden="true"><div class="mascot-wrap"><svg class="mascot" id="loginMascot" viewBox="0 0 200 320" aria-hidden="true" focusable="false"><g class="m-grp"><g class="m-leg m-leg-l"><path d="M75 190 65 220 75 250 65 280 55 280 50 290 75 290 75 280Z"/><circle class="m-joint" cx="65" cy="220" r="4"/></g>
+    <div class="loginSlider">
+      <div class="loginPanel loginPanel-guest" id="gateCenter">
+        <h1 class="login-title gate-title">Halo!</h1>
+        <p class="login-sub">Masuk untuk mulai bekerja di Altan Operasional.</p>
+        <div class="gate-stage" id="gateAsk">
+          <label class="fld gate-fld"><span>Nama Anda</span><input id="gateNama" type="text" maxlength="60" autocomplete="name" placeholder="Nama Anda"></label>
+          <button class="btn primary pill" type="button" id="gateAskBtn">Request Authenticated</button>
+          <p class="err" id="gateAskErr" role="alert"></p>
+        </div>
+        <div class="gate-stage" id="gateWait" hidden>
+          <p class="gate-waitmsg" id="gateWaitMsg">Menunggu persetujuan&hellip;</p>
+          <div class="gate-countdown" id="gateCountdown">60 detik</div>
+          <label class="fld gate-fld"><span>Kode token</span><input id="gateKode" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code" placeholder="0000"></label>
+          <button class="btn primary pill" type="button" id="gateCodeBtn">Masuk</button>
+          <p class="err" id="gateCodeErr" role="alert"></p>
+          <button class="btn-reset" type="button" id="gateCancelBtn">Batalkan</button>
+        </div>
+      </div>
+
+      <div class="loginPanel loginPanel-master" id="masterPop">
+        <button class="masterBack" id="masterBackBtn" type="button" aria-label="Kembali ke halaman tamu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="login-art" style="position:relative" aria-hidden="true"><div class="mascot-wrap"><svg class="mascot" id="loginMascot" viewBox="0 0 200 320" aria-hidden="true" focusable="false"><g class="m-grp"><g class="m-leg m-leg-l"><path d="M75 190 65 220 75 250 65 280 55 280 50 290 75 290 75 280Z"/><circle class="m-joint" cx="65" cy="220" r="4"/></g>
 <g class="m-leg m-leg-r"><path d="M125 190 135 220 125 250 135 280 145 280 150 290 125 290 125 280Z"/><circle class="m-joint" cx="135" cy="220" r="4"/></g>
 <g class="m-body"><rect x="50" y="50" width="100" height="130" rx="25" class="m-tank"/><path d="M50 85H150M50 145H150" class="m-band"/><path d="M65 180V190H135V180" class="m-base"/></g>
 <g class="m-head"><path d="M80 50V20H120V50M88 35H112M100 35V20M92 10H108M100 10V0" class="m-valve"/></g>
@@ -881,35 +930,29 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
 <g class="m-arm m-arm-r"><path d="M150 75 175 100 175 130 165 140M175 140C185 140 185 155 172 155M165 140C155 140 155 155 168 155"/></g>
 <g class="m-cover m-cover-l"><path d="M50 75 80 110 95 115"/></g>
 <g class="m-cover m-cover-r"><path d="M150 75 120 110 105 115"/></g></g></svg><p class="m-bubble" id="loginBubble"></p></div></div>
-    <form class="login-form" id="loginForm" autocomplete="on">
-      <h1 class="login-title" id="loginTitle">sign in to Altan</h1>
-      <p class="login-hello" id="loginHello"><span class="sr">halooww..</span><span id="helloText" aria-hidden="true"></span><i class="caret" id="caret" aria-hidden="true"></i></p>
-      <div class="fields">
-        <label class="fld"><span>User</span><input id="loginUser" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
-        <label class="fld"><span>Password</span><input id="loginPass" name="password" type="password" autocomplete="current-password" required></label>
+        <form class="login-form" id="loginForm" autocomplete="on">
+          <h1 class="login-title" id="loginTitle">Halo, Mr. Vin</h1>
+          <p class="login-hello" id="loginHello"><span class="sr">halooww..</span><span id="helloText" aria-hidden="true"></span><i class="caret" id="caret" aria-hidden="true"></i></p>
+          <div class="fields">
+            <label class="fld"><span>User</span><input id="loginUser" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+            <label class="fld"><span>Password</span><input id="loginPass" name="password" type="password" autocomplete="current-password" required></label>
+          </div>
+          <p class="err" id="loginErr" role="alert"></p>
+          <button class="btn primary pill" type="submit" id="loginBtn">Masuk</button>
+        </form>
       </div>
-      <p class="err" id="loginErr" role="alert"></p>
-      <button class="btn primary pill" type="submit" id="loginBtn">Masuk</button>
-    </form>
-  </div>
-
-  <div class="gate-center" id="gateCenter">
-    <h1 class="login-title gate-title">Altan Operasional</h1>
-    <div class="gate-stage" id="gateAsk">
-      <label class="fld gate-fld"><span>Nama Anda</span><input id="gateNama" type="text" maxlength="60" autocomplete="name" placeholder="Nama Anda"></label>
-      <button class="btn primary pill" type="button" id="gateAskBtn">Request Authenticated</button>
-      <p class="err" id="gateAskErr" role="alert"></p>
-    </div>
-    <div class="gate-stage" id="gateWait" hidden>
-      <p class="gate-waitmsg" id="gateWaitMsg">Menunggu persetujuan admin&hellip;</p>
-      <div class="gate-countdown" id="gateCountdown">60 detik</div>
-      <label class="fld gate-fld"><span>Kode token</span><input id="gateKode" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code" placeholder="0000"></label>
-      <button class="btn primary pill" type="button" id="gateCodeBtn">Masuk</button>
-      <p class="err" id="gateCodeErr" role="alert"></p>
-      <button class="btn-reset" type="button" id="gateCancelBtn">Batalkan</button>
     </div>
   </div>
 </main>
+
+<!-- Layar intro saat memuat data (muncul sesaat setelah berhasil login) -->
+<div class="introScreen" id="introScreen" hidden aria-hidden="true">
+  <div class="introScreen-inner">
+    <h1 class="introScreen-title" id="introTitle">Altan Operasional</h1>
+    <p class="introScreen-desc"><span id="introDescText"></span><i class="caret" id="introCaret" aria-hidden="true"></i></p>
+    <div class="introScreen-bar"><i id="introBarFill"></i></div>
+  </div>
+</div>
 
 <div class="homebg" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
 
@@ -928,6 +971,11 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
       <span class="gbub-n" id="gBubbleN">0</span>
     </button>
   </header>
+
+  <button class="gbanner" id="gBanner" type="button" hidden aria-live="polite">
+    <svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>
+    <span id="gBannerText">1 permintaan token menunggu</span>
+  </button>
 
   <div class="gpanel" id="gPanel" hidden>
     <div class="gpanel-head">
@@ -1560,6 +1608,21 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
   </form>
 </div>
 
+<!-- Konfirmasi kode sebelum download Excel -->
+<div class="overlay" id="ovBackupCode" hidden>
+  <form class="dialog" id="backupCodeForm" role="dialog" aria-modal="true" aria-labelledby="bkTitle">
+    <h2 id="bkTitle">Download file Excel?</h2>
+    <p>Masukkan kode reset untuk melanjutkan download.</p>
+    <label for="backupCodeInput">Kode reset</label>
+    <input class="field" id="backupCodeInput" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off">
+    <p class="err" id="backupCodeErr" role="alert"></p>
+    <div class="actions">
+      <button class="btn" type="button" data-close>Batal</button>
+      <button class="btn primary" type="submit">Download</button>
+    </div>
+  </form>
+</div>
+
 <!-- Input kode pelanggan -->
 <div class="overlay sheet-wrap" id="ovInput" hidden>
   <form class="dialog sheet" id="inputForm" role="dialog" aria-modal="true" aria-labelledby="inTitle">
@@ -2060,8 +2123,16 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
       }, 95);
     }, 900);
   }
+  /* Panel master & tamu kini satu kartu yang bergeser (slide), bukan popup terpisah. */
+  var masterOpen = false;
+  function setMasterPanel(on) {
+    masterOpen = on;
+    $('login').classList.toggle('show-master', on);
+    $('masterFab').setAttribute('aria-expanded', on ? 'true' : 'false');
+  }
   function showLogin(msg) {
     document.body.removeAttribute('data-area');
+    document.body.classList.add('login-light');
     $('appRoot').hidden = true; $('fab').hidden = true; $('jumpBtn').hidden = true;
     var lg = $('login');
     lg.classList.remove('leaving');
@@ -2070,7 +2141,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
     $('loginBtn').disabled = !sb;
     $('gateAskErr').textContent = msg || '';
     $('gateAskBtn').disabled = !sb;
-    $('masterPop').hidden = true;
+    setMasterPanel(false);
     gShowStage('ask');
     playIntro();
     mkJumpIn();
@@ -2096,7 +2167,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
       } else {
         $('loginPass').value = '';
         mkWalkSuccess();
-        $('masterPop').hidden = true;
+        setMasterPanel(false);
         $('login').classList.add('leaving');
         setTimeout(startApp, 480);
       }
@@ -2111,9 +2182,50 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
     stopApp();
   });
 
+  /* ---------- Layar intro saat memuat data ---------- */
+  // Teks deskripsi kecil di bawah judul (animasi ketik). Ubah kalimatnya di sini:
+  var INTRO_DESC = 'Menyiapkan data pangkalan & kode pelanggan…';
+  var introTypeT = 0, introBarT = 0;
+  function introTypewriter(text) {
+    var el = $('introDescText'); if (!el) return;
+    clearInterval(introTypeT);
+    el.textContent = '';
+    var i = 0;
+    introTypeT = setInterval(function () {
+      i++;
+      el.textContent = text.slice(0, i);
+      if (i >= text.length) clearInterval(introTypeT);
+    }, 38);
+  }
+  function introShow() {
+    var sc = $('introScreen'); if (!sc) return;
+    clearTimeout(introBarT);
+    sc.hidden = false;
+    sc.classList.remove('fade-out');
+    var bar = $('introBarFill');
+    bar.style.transition = 'none';
+    bar.style.width = '0%';
+    void bar.offsetWidth;
+    bar.style.transition = '';
+    introTypewriter(INTRO_DESC);
+    // Progres "nyangkut" di sebagian jalan sampai data benar-benar selesai dimuat.
+    introBarT = setTimeout(function () { bar.style.width = '78%'; }, 60);
+  }
+  function introFinish() {
+    var sc = $('introScreen'); if (!sc || sc.hidden) return;
+    clearTimeout(introBarT);
+    $('introBarFill').style.width = '100%';
+    setTimeout(function () {
+      sc.classList.add('fade-out');
+      setTimeout(function () { sc.hidden = true; }, 650);
+    }, 280);
+  }
+
   async function startApp() {
     $('login').hidden = true;
+    document.body.classList.remove('login-light');
     $('appRoot').hidden = false;
+    introShow();
     setLive('connecting');
     curState = { v: 'home', id: null, d: 0 };
     homeIntro();
@@ -2134,6 +2246,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
       });
     await Promise.all([loadP, masterP]);
     dbg('startApp: selesai');
+    introFinish();
   }
   function stopApp() {
     psWipe();
@@ -2147,6 +2260,8 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
     stopWatch();
     closeTray();
     ORDER.forEach(function (id) { $(id).hidden = true; });
+    clearTimeout(introBarT); clearInterval(introTypeT);
+    $('introScreen').hidden = true; $('introScreen').classList.remove('fade-out');
     showLogin();
   }
 
@@ -3182,9 +3297,28 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
       toast('Gagal membuat file Excel. Periksa koneksi lalu coba lagi.', true);
     }
   }
-  $('backupLink').addEventListener('click', function () {
-    guarded(async function () { toast('Menyiapkan file Excel'); await runBackup(); });
+  var backupKind = null;
+  digits($('backupCodeInput'));
+  function askBackupCode(kind) {
+    backupKind = kind;
+    $('backupCodeInput').value = ''; $('backupCodeErr').textContent = '';
+    openOv('ovBackupCode'); $('backupCodeInput').focus();
+  }
+  $('backupCodeForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    guarded(async function () {
+      var code = $('backupCodeInput').value.trim();
+      if (!code) { $('backupCodeErr').textContent = 'Masukkan kode reset.'; shake($('backupCodeForm')); return; }
+      var r = await sb.rpc('verifikasi_kode', { p_code: code });
+      if (r.error) throw r.error;
+      if (r.data !== 'ok') { $('backupCodeErr').textContent = codeMsg(r.data); shake($('backupCodeForm')); return; }
+      var kind = backupKind;
+      closeOv('ovBackupCode');
+      toast('Menyiapkan file Excel');
+      if (kind === 'rk') await runRkBackup(); else await runBackup();
+    });
   });
+  $('backupLink').addEventListener('click', function () { askBackupCode('map'); });
 
   /* ---------- FAB ---------- */
   $('fab').addEventListener('click', function () {
@@ -3197,7 +3331,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
   });
 
   /* ---------- Overlay ---------- */
-  var ORDER = ['ovFreeze', 'ovPsBayar', 'ovPsLunas', 'ovPsLogin', 'ovDone', 'ovDeact', 'ovHapus', 'ovPick', 'ovConfirm', 'ovReset', 'ovInput', 'ovHasil', 'ovPang', 'ovPinjam', 'ovScAdj', 'ovRtEks', 'ovRtCal', 'ovTmForm', 'ovTmTplForm'];
+  var ORDER = ['ovFreeze', 'ovPsBayar', 'ovPsLunas', 'ovPsLogin', 'ovDone', 'ovDeact', 'ovHapus', 'ovPick', 'ovConfirm', 'ovReset', 'ovBackupCode', 'ovInput', 'ovHasil', 'ovPang', 'ovPinjam', 'ovScAdj', 'ovRtEks', 'ovRtCal', 'ovTmForm', 'ovTmTplForm'];
   function openOv(id) { $(id).hidden = false; }
   function closeOv(id) { $(id).hidden = true; if (id === 'ovConfirm') pendingCopy = null; }
   Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (b) {
@@ -4944,9 +5078,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
   }
 
   /* ----- Unduh Excel ----- */
-  $('rkBackupLink').addEventListener('click', function () {
-    guarded(async function () { toast('Menyiapkan file Excel'); await runRkBackup(); });
-  });
+  $('rkBackupLink').addEventListener('click', function () { askBackupCode('rk'); });
   async function runRkBackup() {
     try {
       if (!window.XLSX) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
@@ -6170,19 +6302,13 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
     $('gateWait').hidden = stage !== 'wait';
   }
   $('masterFab').addEventListener('click', function () {
-    var pop = $('masterPop');
-    pop.hidden = !pop.hidden;
-    if (!pop.hidden) { playIntro(); mkJumpIn(); }
+    setMasterPanel(!masterOpen);
+    if (masterOpen) { playIntro(); mkJumpIn(); }
   });
-  document.addEventListener('click', function (e) {
-    var pop = $('masterPop');
-    if (pop.hidden) return;
-    if (pop.contains(e.target) || $('masterFab').contains(e.target)) return;
-    pop.hidden = true;
-  });
+  $('masterBackBtn').addEventListener('click', function () { setMasterPanel(false); });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
-    $('masterPop').hidden = true;
+    setMasterPanel(false);
     $('gPanel').hidden = true;
   });
 
@@ -6195,21 +6321,26 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
       var row = payload.new;
       if (!gReq || row.id !== gReq.id) return;
       if (row.status === 'approved') {
-        $('gateWaitMsg').textContent = 'Disetujui. Masukkan kode dari admin.';
+        $('gateWaitMsg').textContent = 'Disetujui. Masukkan kode yang diberikan.';
         $('gateKode').value = '';
         $('gateKode').focus();
       } else if (row.status === 'ditolak') {
         gReqCancel();
         gShowStage('ask');
-        $('gateAskErr').textContent = 'Permintaan ditolak oleh admin.';
+        $('gateAskErr').textContent = 'Permintaan ditolak.';
       }
     });
     gChan.subscribe();
   }
+  function gFmtDetik(s) {
+    if (s < 60) return s + ' detik';
+    var m = Math.floor(s / 60), sisa = s % 60;
+    return m + ':' + String(sisa).padStart(2, '0');
+  }
   function gTick() {
     if (!gReq) return;
     var left = Math.max(0, Math.round((new Date(gReq.expires_at).getTime() - Date.now()) / 1000));
-    $('gateCountdown').textContent = left + ' detik';
+    $('gateCountdown').textContent = gFmtDetik(left);
     if (left <= 0) {
       gReqCancel();
       gShowStage('ask');
@@ -6234,7 +6365,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
         var ins = await sb.from('permintaan_token').insert({ nama: nama }).select().single();
         if (ins.error) throw ins.error;
         gReq = ins.data;
-        $('gateWaitMsg').textContent = 'Menunggu persetujuan admin…';
+        $('gateWaitMsg').textContent = 'Menunggu persetujuan…';
         $('gateKode').value = ''; $('gateCodeErr').textContent = '';
         gShowStage('wait');
         gTick();
@@ -6274,7 +6405,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
         gShowStage('ask');
         $('gateAskErr').textContent = 'Permintaan tidak berlaku lagi. Minta token baru.';
       } else {
-        $('gateCodeErr').textContent = 'Menunggu persetujuan admin.';
+        $('gateCodeErr').textContent = 'Menunggu persetujuan.';
       }
     });
   });
@@ -6284,6 +6415,15 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
     var n = gPending.length;
     $('gBubbleN').textContent = String(n);
     $('gBubble').hidden = !isMaster || n === 0;
+    // Banner permanen: tetap tampil di layar manapun sampai disetujui/ditolak, tidak hilang sendiri seperti toast.
+    var show = isMaster && n > 0;
+    $('gBanner').hidden = !show;
+    if (show) {
+      var nama = gPending[0].nama || 'Tanpa nama';
+      $('gBannerText').textContent = n === 1
+        ? 'Permintaan token: ' + nama
+        : n + ' permintaan token menunggu (' + nama + ', dll)';
+    }
   }
   function gRelTime(ts) {
     var s = Math.max(0, Math.round((Date.now() - new Date(ts).getTime()) / 1000));
@@ -6346,11 +6486,13 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
     gPending = [];
     gBubbleRender();
   }
-  $('gBubble').addEventListener('click', function () {
+  function gTogglePanel() {
     var p = $('gPanel');
     p.hidden = !p.hidden;
     if (!p.hidden) { gRenderPanel(); gMasterLoad().catch(function () {}); }
-  });
+  }
+  $('gBubble').addEventListener('click', gTogglePanel);
+  $('gBanner').addEventListener('click', gTogglePanel);
   $('gPanelClose').addEventListener('click', function () { $('gPanel').hidden = true; });
 
   /* ---------- Idle timeout 10 menit (semua akun), hanya dipicu input/salin ---------- */
