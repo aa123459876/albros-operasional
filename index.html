@@ -201,6 +201,7 @@ body.login-light .btn.pill:active { box-shadow: inset 4px 4px 9px var(--neu-d), 
 .gprow strong { display: block; font-size: 14px; }
 .gprow .pm { display: block; font-size: 12px; color: var(--fg-3); }
 .gkode { display: block; margin-top: 4px; font-family: var(--font-mono); font-size: 18px; font-weight: 700; letter-spacing: .25em; color: var(--accent); }
+.gkode-row { background: color-mix(in srgb, var(--t1) 14%, var(--bg)); border-color: var(--t1); }
 .gpactions { display: flex; gap: 6px; flex: none; }
 .gpactions button { height: 34px; padding: 0 10px; font-size: 12.5px; }
 .btn-ok { border-radius: 10px; border: 1px solid var(--t1); background: color-mix(in srgb, var(--t1) 18%, transparent); color: var(--t1); font-weight: 600; }
@@ -6416,7 +6417,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
   var isMaster = false;
   var gReq = null;       /* { id, expires_at } permintaan token milik perangkat ini */
   var gTickT = 0, gChan = null;
-  var gMasterChan = null, gPending = [];
+  var gMasterChan = null, gPending = [], gLastKode = null;
 
   function gShowStage(stage) {
     $('gateAsk').hidden = stage !== 'ask';
@@ -6555,6 +6556,17 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
   function gRenderPanel() {
     var ul = $('gPanelList');
     ul.textContent = '';
+    if (gLastKode) {
+      var kli = el('li', 'gprow gkode-row');
+      var kinfo = el('div');
+      kinfo.appendChild(el('strong', '', 'Kode untuk ' + gLastKode.nama));
+      kinfo.appendChild(el('span', 'gkode', gLastKode.kode));
+      kli.appendChild(kinfo);
+      var kx = el('button', 'gpanel-x', '\u00d7'); kx.type = 'button'; kx.setAttribute('aria-label', 'Tutup');
+      kx.addEventListener('click', function () { gLastKode = null; gRenderPanel(); });
+      kli.appendChild(kx);
+      ul.appendChild(kli);
+    }
     if (!gPending.length) { ul.appendChild(el('li', 'none', 'Tidak ada permintaan menunggu.')); return; }
     gPending.forEach(function (r) {
       var li = el('li', 'gprow');
@@ -6570,8 +6582,9 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
           if (rr.error) { toast('Gagal menyetujui.', true); return; }
           var d = rr.data || {};
           if (d.status === 'ok') {
-            info.appendChild(el('span', 'gkode', 'Kode: ' + d.kode));
-            ok.disabled = true; no.disabled = true;
+            gLastKode = { nama: r.nama, kode: d.kode };
+            gRenderPanel();
+            $('gPanel').hidden = false;
           } else {
             toast('Permintaan ini sudah tidak berlaku.', true);
           }
