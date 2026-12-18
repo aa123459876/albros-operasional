@@ -1950,8 +1950,11 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
       doSwap();
     }
   }
-  // Panel diagnostik sementara: membantu menelusuri bug tanpa perlu buka console browser.
+  // Panel diagnostik: nonaktif secara default, hanya tampil bila sengaja diaktifkan lewat ?debug=1 di URL.
+  var DEBUG_ON = false;
+  try { DEBUG_ON = /[?&]debug=1\b/.test(location.search); } catch (e) {}
   function dbg(msg) {
+    if (!DEBUG_ON) return;
     try {
       var p = document.getElementById('dbgLog');
       if (!p) return;
