@@ -6630,12 +6630,12 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
   $('gBanner').addEventListener('click', gTogglePanel);
   $('gPanelClose').addEventListener('click', function () { $('gPanel').hidden = true; });
 
-  /* ---------- Idle timeout 10 menit (semua akun), hanya dipicu input/salin ---------- */
-  var IDLE_MS = 10 * 60 * 1000;
+  /* ---------- Idle timeout 30 menit (semua akun), dipicu aktivitas apa pun (klik, ketik, salin, geser, sentuh) ---------- */
+  var IDLE_MS = 30 * 60 * 1000;
   var idleT = 0, idleLastExtend = 0;
   function idleLogout() {
     if ($('appRoot').hidden) return;
-    toast('Keluar otomatis karena tidak ada aktivitas selama 10 menit.');
+    toast('Keluar otomatis karena tidak ada aktivitas selama 30 menit.');
     sb.auth.signOut().catch(function () {});
   }
   function idleActivity() {
@@ -6652,7 +6652,9 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
   }
   function idleStart() { idleLastExtend = 0; idleActivity(); }
   function idleStop() { clearTimeout(idleT); }
-  ['input', 'paste'].forEach(function (ev) { document.addEventListener(ev, idleActivity, true); });
+  ['input', 'paste', 'copy', 'click', 'pointerdown', 'keydown', 'wheel', 'scroll', 'touchstart'].forEach(function (ev) {
+    document.addEventListener(ev, idleActivity, { capture: true, passive: true });
+  });
 
   /* ---------- Mulai ---------- */
   // Jaga-jaga koneksi lambat: jangan pernah biarkan layar kosong menunggu jaringan.
