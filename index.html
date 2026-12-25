@@ -165,6 +165,42 @@ body.login-light .btn.pill:active { box-shadow: inset 4px 4px 9px var(--neu-d), 
 :root[data-theme="light"] .themeToggle { box-shadow: 4px 4px 9px var(--neu-d), -4px -4px 9px var(--neu-l); }
 :root[data-theme="light"] .themeToggle .ti-sun { opacity: 0; transform: rotate(60deg) scale(.4); }
 :root[data-theme="light"] .themeToggle .ti-moon { opacity: 1; transform: rotate(0deg) scale(1); }
+.gearBtn, .warnBtn { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; border: 0; background: var(--surface-2); color: var(--fg-2); }
+.gearBtn .ic, .warnBtn .ic { width: 17px; height: 17px; }
+.gearBtn.spin .ic { transform: rotate(100deg); transition: transform .35s cubic-bezier(.4, 1.6, .5, 1); }
+.warnBtn { color: var(--warn); animation: warnPop .3s ease; }
+@keyframes warnPop { from { transform: scale(.4) rotate(-20deg); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---------- Mini-puzzle selang + tabung (hapus kode) ---------- */
+.puzzleDialog { max-width: 340px; text-align: center; }
+.pzSub { margin: 2px 0 10px; font-size: 13px; color: var(--fg-2); min-height: 34px; }
+.pzStage { touch-action: none; }
+.pzSvg { width: 100%; height: auto; display: block; overflow: visible; }
+.pzHose { fill: none; stroke: url(#pzHoseGrad); stroke-width: 11; stroke-linecap: round; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .4)); }
+.pzHoseShine { fill: none; stroke: rgba(255, 255, 255, .12); stroke-width: 3; stroke-linecap: round; }
+.pzTankTop { fill: #3a4046; }
+.pzTankBody { fill: #2f8f4e; }
+.pzTankShine { fill: rgba(255, 255, 255, .14); }
+.pzFace .pzEye { fill: #14361f; }
+.pzFace .pzMouth { fill: none; stroke: #14361f; stroke-width: 3; stroke-linecap: round; }
+.pzValveRing { fill: none; stroke: #1c2024; stroke-width: 3; transition: stroke .2s ease, filter .2s ease; }
+.pzValveRing.near { stroke: var(--emerald, #34d399); filter: drop-shadow(0 0 6px rgba(52, 211, 153, .65)); animation: pzPulse 1s ease-in-out infinite; }
+.pzValve { fill: #c58a3a; }
+.pzReg { cursor: grab; }
+.pzReg.drag { cursor: grabbing; }
+.pzRegHandle { fill: #1c2024; }
+.pzRegBody { fill: #e8702b; stroke: #a8491a; stroke-width: 1.5; }
+.pzRegDial { fill: #2b2f33; }
+.pzRegDialMark { fill: #e8702b; }
+.pzHit { fill: transparent; cursor: grab; }
+.pzReg { transition: transform .35s cubic-bezier(.3, 1.4, .4, 1); }
+.pzReg.drag { transition: none; }
+.pzReg.bounce { animation: pzBounce .5s cubic-bezier(.3, 1.8, .4, 1); }
+@keyframes pzBounce { 0%, 100% { transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(1); } 40% { transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(1.14); } }
+.pzTank.happy .pzFace { animation: pzHappy .7s ease; }
+@keyframes pzHappy { 0%, 100% { transform: none; } 30% { transform: translateY(-2px) scaleY(1.08); } }
+@keyframes pzPulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+.pzSvg.connected .pzHose { stroke: url(#pzHoseGrad); filter: drop-shadow(0 0 8px rgba(52, 211, 153, .55)); }
 .live i { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); display: block; }
 .live.on i { background: var(--t1); }
 .live.off i { background: var(--danger); }
@@ -1011,6 +1047,12 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
     <button class="themeToggle" id="themeToggle" type="button" aria-label="Ganti mode terang/gelap">
       <svg class="ic ti-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 2.5v2.4M12 19.1v2.4M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7"/></svg>
       <svg class="ic ti-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.4 14.7A8.5 8.5 0 1 1 9.3 3.6a7 7 0 0 0 11.1 11.1Z"/></svg>
+    </button>
+    <button class="gearBtn" id="resetGearBtn" type="button" hidden aria-label="Pengaturan reset bulanan" aria-expanded="false">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+    <button class="warnBtn" id="resetWarnBtn" type="button" hidden aria-label="Reset bulan baru semua pangkalan" title="Reset bulan baru semua pangkalan">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.6 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.6a2 2 0 0 0-3.4 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
     </button>
     <button class="gbub" id="gBubble" type="button" hidden aria-label="Permintaan token menunggu">
       <svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>
@@ -1878,6 +1920,63 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
   </form>
 </div>
 
+<!-- Hapus kode lewat mini-puzzle selang + tabung -->
+<div class="overlay" id="ovPuzzle" hidden>
+  <div class="dialog puzzleDialog" role="dialog" aria-modal="true" aria-labelledby="pzTitle">
+    <h2 id="pzTitle">Hapus kode?</h2>
+    <p class="pzSub" id="pzSub">Pasang selang ke tabung untuk konfirmasi</p>
+    <div class="pzStage" id="pzStage">
+      <svg class="pzSvg" id="pzSvg" viewBox="0 0 300 190" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="pzHoseGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#2b2f33"/>
+            <stop offset="1" stop-color="#14171a"/>
+          </linearGradient>
+        </defs>
+        <path class="pzHose" id="pzHose" d="" />
+        <path class="pzHoseShine" id="pzHoseShine" d="" />
+        <g class="pzTank" id="pzTank" transform="translate(196,38)">
+          <rect x="16" y="-2" width="38" height="22" rx="8" class="pzTankTop"/>
+          <circle cx="35" cy="76" r="50" class="pzTankBody"/>
+          <circle cx="24" cy="58" r="16" class="pzTankShine"/>
+          <g class="pzFace">
+            <circle class="pzEye" cx="20" cy="76" r="4.5"/>
+            <circle class="pzEye" cx="50" cy="76" r="4.5"/>
+            <path class="pzMouth" d="M20 92 Q35 102 50 92"/>
+          </g>
+          <circle class="pzValveRing" id="pzValveRing" cx="35" cy="14" r="17"/>
+          <circle class="pzValve" cx="35" cy="14" r="9"/>
+        </g>
+        <g class="pzReg" id="pzReg" transform="translate(62,118)">
+          <circle class="pzRegHandle" cx="-20" cy="10" r="9"/>
+          <circle class="pzRegBody" r="23"/>
+          <circle class="pzRegDial" r="10"/>
+          <circle class="pzRegDialMark" cx="0" cy="-6" r="2"/>
+        </g>
+        <circle class="pzHit" id="pzHit" r="30" cx="62" cy="118"/>
+      </svg>
+    </div>
+    <p class="err" id="pzErr" role="alert"></p>
+    <div class="actions">
+      <button class="btn" type="button" data-close>Batal</button>
+      <button class="btn danger" type="button" id="pzGo" disabled>Hapus permanen</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reset bulan baru (semua pangkalan), khusus master -->
+<div class="overlay" id="ovResetBulan" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="rbTitle">
+    <h2 id="rbTitle">Reset bulan baru?</h2>
+    <p>Angka salinan semua kode di semua pangkalan jadi 0, dan semua kode yang dibekukan/dilimit dibuka lagi — seperti kondisi awal. Kode yang ditandai <strong>Mikro</strong> dilewati, tidak ikut berubah. Tindakan ini tidak bisa dibatalkan.</p>
+    <p class="err" id="rbErr" role="alert"></p>
+    <div class="actions">
+      <button class="btn" type="button" data-close>Batal</button>
+      <button class="btn danger" type="button" id="rbGo">Ya, reset semua</button>
+    </div>
+  </div>
+</div>
+
 <!-- Bekukan / lepas beku -->
 <div class="overlay" id="ovFreeze" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="fzTitle">
@@ -2331,6 +2430,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
       .then(function (mr) {
         isMaster = !!(mr && mr.data === true);
         dbg('startApp: isMaster = ' + isMaster);
+        $('resetGearBtn').hidden = !isMaster;
         if (isMaster) { gMasterSubscribe(); gMasterLoad().catch(function (e) { dbg('startApp: gMasterLoad GAGAL: ' + (e && e.message)); }); } else { gMasterUnsub(); }
       });
     await Promise.all([loadP, masterP]);
@@ -2344,6 +2444,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
     gReqCancel();
     idleStop();
     isMaster = false;
+    $('resetGearBtn').hidden = true; $('resetWarnBtn').hidden = true; $('resetGearBtn').classList.remove('spin');
     DB = emptyDB();
     rebuild();
     stopWatch();
@@ -3339,8 +3440,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
       'Semua kode pinjaman dari ' + l.sumberName + ' dan angka salinnya dihapus. Kode asli ' + l.sumberName + ' tidak berubah. Masukkan kode hapus untuk melanjutkan.');
   }
   function openHapusKode(c, p) {
-    openHapusBase(p.kind === 'j' ? 'kodePinjaman' : 'kode', c.id, 'Hapus kode ' + c.code + '?',
-      'Kode ini dihapus permanen beserta angka salinnya dan tidak bisa dikembalikan. Masukkan kode hapus untuk melanjutkan.');
+    openPuzzleHapus(c.id, p.kind === 'j', c.code);
   }
   $('hapusPjBtn').addEventListener('click', function () { var l = LMAP[curId]; if (l) openHapusPinjaman(l); });
   $('hapusForm').addEventListener('submit', function (e) {
@@ -3382,6 +3482,126 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
       closeOv('ovHapus');
       renderAll();
       toast((gone ? gone.name : 'Pangkalan') + ' dihapus permanen');
+      loadAll().catch(function () {});
+    });
+  });
+
+  /* ---------- Hapus kode lewat mini-puzzle selang + tabung (tanpa PIN) ---------- */
+  (function () {
+    var svg = $('pzSvg'), reg = $('pzReg'), hose = $('pzHose'), shine = $('pzHoseShine'),
+      valveRing = $('pzValveRing'), tank = $('pzTank'), hit = $('pzHit'), goBtn = $('pzGo');
+    var HOME = { x: 62, y: 118 };
+    var TIP_LOCAL = { x: -20, y: 10 };
+    var VALVE_ABS = { x: 196 + 35, y: 38 + 14 };
+    var regPos = { x: HOME.x, y: HOME.y };
+    var dragging = false, connected = false, pzId = null, pzPinjaman = false, raf = 0;
+
+    function pt(clientX, clientY) {
+      var p = svg.createSVGPoint(); p.x = clientX; p.y = clientY;
+      var m = svg.getScreenCTM(); if (!m) return { x: 0, y: 0 };
+      var r = p.matrixTransform(m.inverse());
+      return { x: r.x, y: r.y };
+    }
+    function tipAbs() { return { x: regPos.x + TIP_LOCAL.x, y: regPos.y + TIP_LOCAL.y }; }
+    function drawHose() {
+      var a = tipAbs(), b = VALVE_ABS;
+      var dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy);
+      var sag = Math.min(46, 14 + dist * .16);
+      var c1x = a.x + dx * .3, c1y = a.y + dy * .3 + sag;
+      var c2x = a.x + dx * .72, c2y = a.y + dy * .72 + sag * .7;
+      var d = 'M ' + a.x + ' ' + a.y + ' C ' + c1x + ' ' + c1y + ' ' + c2x + ' ' + c2y + ' ' + b.x + ' ' + b.y;
+      hose.setAttribute('d', d); shine.setAttribute('d', d);
+      var near = dist < 30;
+      valveRing.classList.toggle('near', near && !connected);
+    }
+    function applyReg() { reg.setAttribute('transform', 'translate(' + regPos.x + ',' + regPos.y + ')'); hit.setAttribute('cx', regPos.x); hit.setAttribute('cy', regPos.y); drawHose(); }
+    function setConnected(on) {
+      connected = on;
+      svg.classList.toggle('connected', on);
+      goBtn.disabled = !on;
+      $('pzSub').textContent = on ? 'Tersambung! Tekan "Hapus permanen" untuk melanjutkan.' : 'Pasang selang ke tabung untuk konfirmasi';
+    }
+    function resetPuzzle() {
+      regPos.x = HOME.x; regPos.y = HOME.y; applyReg();
+      setConnected(false); reg.classList.remove('bounce'); $('pzErr').textContent = '';
+    }
+    function onMove(e) {
+      if (!dragging) return;
+      var p = pt(e.clientX, e.clientY);
+      regPos.x = Math.max(20, Math.min(266, p.x));
+      regPos.y = Math.max(20, Math.min(176, p.y));
+      applyReg();
+    }
+    function onUp() {
+      if (!dragging) return;
+      dragging = false; reg.classList.remove('drag');
+      var a = tipAbs(), dist = Math.hypot(VALVE_ABS.x - a.x, VALVE_ABS.y - a.y);
+      if (dist < 30) {
+        regPos.x = VALVE_ABS.x - TIP_LOCAL.x; regPos.y = VALVE_ABS.y - TIP_LOCAL.y;
+        applyReg();
+        reg.style.setProperty('--tx', regPos.x + 'px'); reg.style.setProperty('--ty', regPos.y + 'px');
+        reg.classList.add('bounce'); tank.classList.add('happy');
+        setTimeout(function () { tank.classList.remove('happy'); }, 700);
+        setConnected(true);
+      } else {
+        regPos.x = HOME.x; regPos.y = HOME.y; applyReg();
+      }
+    }
+    reg.addEventListener('pointerdown', function (e) {
+      if (connected) return;
+      dragging = true; reg.classList.add('drag');
+      try { reg.setPointerCapture(e.pointerId); } catch (err) {}
+      onMove(e);
+    });
+    hit.addEventListener('pointerdown', function (e) {
+      if (connected) return;
+      dragging = true; reg.classList.add('drag');
+      try { hit.setPointerCapture(e.pointerId); } catch (err) {}
+      onMove(e);
+    });
+    svg.addEventListener('pointermove', onMove);
+    svg.addEventListener('pointerup', onUp);
+    svg.addEventListener('pointercancel', onUp);
+    applyReg();
+
+    window.openPuzzleHapus = function (id, isPinjaman, codeText) {
+      pzId = id; pzPinjaman = isPinjaman;
+      $('pzTitle').textContent = 'Hapus kode ' + codeText + '?';
+      resetPuzzle();
+      openOv('ovPuzzle');
+    };
+    $('pzGo').addEventListener('click', function () {
+      if (!connected || !pzId) return;
+      guarded(async function () {
+        var r = await sb.rpc('hapus_kode_puzzle', { p_id: pzId, p_pinjaman: pzPinjaman });
+        if (r.error) throw r.error;
+        if (r.data !== 'ok') { $('pzErr').textContent = codeMsg(r.data); resetPuzzle(); return; }
+        removeRow(pzPinjaman ? 'kode_pinjaman' : 'kode', pzId);
+        rebuild();
+        closeOv('ovPuzzle'); closeTray();
+        renderDetail();
+        toast('Kode dihapus');
+      });
+    });
+  })();
+
+  /* ---------- Reset bulan baru (semua pangkalan), khusus master ---------- */
+  $('resetGearBtn').addEventListener('click', function () {
+    var open = $('resetWarnBtn').hidden;
+    $('resetWarnBtn').hidden = !open;
+    this.setAttribute('aria-expanded', open ? 'true' : 'false');
+    this.classList.toggle('spin', open);
+  });
+  $('resetWarnBtn').addEventListener('click', function () { $('rbErr').textContent = ''; openOv('ovResetBulan'); });
+  $('rbGo').addEventListener('click', function () {
+    guarded(async function () {
+      var r = await sb.rpc('reset_bulan_baru');
+      if (r.error) throw r.error;
+      var d = r.data || {};
+      if (d.status !== 'ok') { $('rbErr').textContent = d.status === 'bukan_master' ? 'Hanya master yang bisa melakukan ini.' : 'Gagal. Coba lagi.'; return; }
+      closeOv('ovResetBulan');
+      $('resetWarnBtn').hidden = true; $('resetGearBtn').setAttribute('aria-expanded', 'false'); $('resetGearBtn').classList.remove('spin');
+      toast(d.kode_direset + ' kode direset, ' + d.pinjaman_dibuka + ' pinjaman dibuka' + (d.mikro_dilewati ? ', ' + d.mikro_dilewati + ' mikro dilewati' : ''));
       loadAll().catch(function () {});
     });
   });
@@ -3455,7 +3675,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
   });
 
   /* ---------- Overlay ---------- */
-  var ORDER = ['ovFreeze', 'ovPsBayar', 'ovPsLunas', 'ovPsLogin', 'ovDone', 'ovDeact', 'ovHapus', 'ovPick', 'ovConfirm', 'ovReset', 'ovBackupCode', 'ovInput', 'ovHasil', 'ovPang', 'ovPinjam', 'ovScAdj', 'ovRtEks', 'ovRtCal', 'ovTmForm', 'ovTmTplForm'];
+  var ORDER = ['ovFreeze', 'ovPsBayar', 'ovPsLunas', 'ovPsLogin', 'ovDone', 'ovDeact', 'ovHapus', 'ovPuzzle', 'ovResetBulan', 'ovPick', 'ovConfirm', 'ovReset', 'ovBackupCode', 'ovInput', 'ovHasil', 'ovPang', 'ovPinjam', 'ovScAdj', 'ovRtEks', 'ovRtCal', 'ovTmForm', 'ovTmTplForm'];
   function openOv(id) { $(id).hidden = false; }
   function closeOv(id) { $(id).hidden = true; if (id === 'ovConfirm') pendingCopy = null; }
   Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (b) {
