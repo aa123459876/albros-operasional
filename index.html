@@ -171,36 +171,51 @@ body.login-light .btn.pill:active { box-shadow: inset 4px 4px 9px var(--neu-d), 
 .warnBtn { color: var(--warn); animation: warnPop .3s ease; }
 @keyframes warnPop { from { transform: scale(.4) rotate(-20deg); opacity: 0; } to { transform: none; opacity: 1; } }
 
-/* ---------- Mini-puzzle selang + tabung (hapus kode) ---------- */
-.puzzleDialog { max-width: 340px; text-align: center; }
-.pzSub { margin: 2px 0 10px; font-size: 13px; color: var(--fg-2); min-height: 34px; }
-.pzStage { touch-action: none; }
-.pzSvg { width: 100%; height: auto; display: block; overflow: visible; }
-.pzHose { fill: none; stroke: url(#pzHoseGrad); stroke-width: 11; stroke-linecap: round; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .4)); }
-.pzHoseShine { fill: none; stroke: rgba(255, 255, 255, .12); stroke-width: 3; stroke-linecap: round; }
+/* ---------- Mini-puzzle selang + tabung (hapus kode, konfirmasi akhir layar penuh) ---------- */
+.pzOverlay { background: rgba(8, 9, 8, .5); backdrop-filter: blur(7px) saturate(1.05); -webkit-backdrop-filter: blur(7px) saturate(1.05); padding: 0; animation: fade .2s ease-out; }
+.pzCancel { position: absolute; top: max(16px, env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); z-index: 2; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; border: 0; background: rgba(20, 21, 20, .5); color: #e7e7e4; backdrop-filter: blur(3px); transition: transform .15s ease, background .15s ease; }
+.pzCancel:hover { background: rgba(30, 31, 30, .7); }
+.pzCancel:active { transform: scale(.9); }
+.pzCancel .ic { width: 18px; height: 18px; }
+.pzFull { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; }
+.pzLabel { margin: 0 0 6px; font-family: var(--font-display); font-weight: 700; font-size: clamp(20px, 6vw, 26px); color: #f3f3f0; text-shadow: 0 2px 14px rgba(0, 0, 0, .5); letter-spacing: .2px; }
+.pzStage, .pzFull { touch-action: none; }
+.pzSvg { width: min(92vw, 520px); height: auto; display: block; overflow: visible; }
+.pzHose { fill: none; stroke: url(#pzHoseGrad); stroke-width: 11; stroke-linecap: round; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .45)); }
+.pzHoseShine { fill: none; stroke: rgba(255, 255, 255, .16); stroke-width: 3; stroke-linecap: round; }
 .pzTankTop { fill: #3a4046; }
 .pzTankBody { fill: #2f8f4e; }
 .pzTankShine { fill: rgba(255, 255, 255, .14); }
 .pzFace .pzEye { fill: #14361f; }
 .pzFace .pzMouth { fill: none; stroke: #14361f; stroke-width: 3; stroke-linecap: round; }
-.pzValveRing { fill: none; stroke: #1c2024; stroke-width: 3; transition: stroke .2s ease, filter .2s ease; }
+.pzValveRing { fill: none; stroke: #0e1012; stroke-width: 3; transition: stroke .2s ease, filter .2s ease; }
 .pzValveRing.near { stroke: var(--emerald, #34d399); filter: drop-shadow(0 0 6px rgba(52, 211, 153, .65)); animation: pzPulse 1s ease-in-out infinite; }
 .pzValve { fill: #c58a3a; }
 .pzReg { cursor: grab; }
 .pzReg.drag { cursor: grabbing; }
-.pzRegHandle { fill: #1c2024; }
-.pzRegBody { fill: #e8702b; stroke: #a8491a; stroke-width: 1.5; }
-.pzRegDial { fill: #2b2f33; }
-.pzRegDialMark { fill: #e8702b; }
+.pzRegHandle { fill: #1c2024; stroke: rgba(255, 255, 255, .22); stroke-width: 1; }
+.pzRegBody { fill: #e8702b; stroke: #ffb27a; stroke-width: 1.5; filter: drop-shadow(0 0 5px rgba(232, 112, 43, .4)); }
+.pzRegDial { fill: #2b2f33; stroke: rgba(180, 200, 220, .3); stroke-width: 1; }
+.pzRegDialMark { fill: #ffb27a; }
 .pzHit { fill: transparent; cursor: grab; }
-.pzReg { transition: transform .35s cubic-bezier(.3, 1.4, .4, 1); }
-.pzReg.drag { transition: none; }
 .pzReg.bounce { animation: pzBounce .5s cubic-bezier(.3, 1.8, .4, 1); }
 @keyframes pzBounce { 0%, 100% { transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(1); } 40% { transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(1.14); } }
 .pzTank.happy .pzFace { animation: pzHappy .7s ease; }
 @keyframes pzHappy { 0%, 100% { transform: none; } 30% { transform: translateY(-2px) scaleY(1.08); } }
 @keyframes pzPulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
 .pzSvg.connected .pzHose { stroke: url(#pzHoseGrad); filter: drop-shadow(0 0 8px rgba(52, 211, 153, .55)); }
+.pzErr { margin: 10px 0 0; min-height: 18px; }
+/* mode malam (bawaan): rim-light/kontras agar selang & regulator tetap jelas di latar gelap */
+.pzHose { stroke: url(#pzHoseGrad); }
+.pzHoseShine { stroke: rgba(205, 220, 235, .22); }
+/* mode siang: redupkan glow, selaraskan dengan latar terang */
+:root[data-theme="light"] .pzOverlay { background: rgba(233, 230, 220, .55); }
+:root[data-theme="light"] .pzLabel { color: #2b2a26; text-shadow: 0 2px 10px rgba(255, 255, 255, .6); }
+:root[data-theme="light"] .pzCancel { background: rgba(255, 255, 255, .55); color: #2b2a26; }
+:root[data-theme="light"] .pzCancel:hover { background: rgba(255, 255, 255, .75); }
+:root[data-theme="light"] .pzHoseShine { stroke: rgba(80, 70, 50, .14); }
+:root[data-theme="light"] .pzRegBody { filter: none; }
+:root[data-theme="light"] .pzRegHandle { stroke: rgba(0, 0, 0, .15); }
 .live i { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); display: block; }
 .live.on i { background: var(--t1); }
 .live.off i { background: var(--danger); }
@@ -1920,47 +1935,55 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
   </form>
 </div>
 
-<!-- Hapus kode lewat mini-puzzle selang + tabung -->
-<div class="overlay" id="ovPuzzle" hidden>
-  <div class="dialog puzzleDialog" role="dialog" aria-modal="true" aria-labelledby="pzTitle">
-    <h2 id="pzTitle">Hapus kode?</h2>
-    <p class="pzSub" id="pzSub">Pasang selang ke tabung untuk konfirmasi</p>
-    <div class="pzStage" id="pzStage">
-      <svg class="pzSvg" id="pzSvg" viewBox="0 0 300 190" aria-hidden="true" focusable="false">
-        <defs>
-          <linearGradient id="pzHoseGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#2b2f33"/>
-            <stop offset="1" stop-color="#14171a"/>
-          </linearGradient>
-        </defs>
-        <path class="pzHose" id="pzHose" d="" />
-        <path class="pzHoseShine" id="pzHoseShine" d="" />
-        <g class="pzTank" id="pzTank" transform="translate(196,38)">
-          <rect x="16" y="-2" width="38" height="22" rx="8" class="pzTankTop"/>
-          <circle cx="35" cy="76" r="50" class="pzTankBody"/>
-          <circle cx="24" cy="58" r="16" class="pzTankShine"/>
-          <g class="pzFace">
-            <circle class="pzEye" cx="20" cy="76" r="4.5"/>
-            <circle class="pzEye" cx="50" cy="76" r="4.5"/>
-            <path class="pzMouth" d="M20 92 Q35 102 50 92"/>
-          </g>
-          <circle class="pzValveRing" id="pzValveRing" cx="35" cy="14" r="17"/>
-          <circle class="pzValve" cx="35" cy="14" r="9"/>
-        </g>
-        <g class="pzReg" id="pzReg" transform="translate(62,118)">
-          <circle class="pzRegHandle" cx="-20" cy="10" r="9"/>
-          <circle class="pzRegBody" r="23"/>
-          <circle class="pzRegDial" r="10"/>
-          <circle class="pzRegDialMark" cx="0" cy="-6" r="2"/>
-        </g>
-        <circle class="pzHit" id="pzHit" r="30" cx="62" cy="118"/>
-      </svg>
-    </div>
-    <p class="err" id="pzErr" role="alert"></p>
+<!-- Hapus kode: konfirmasi ringan (langkah 1) -->
+<div class="overlay" id="ovHapusKodeConfirm" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="hkTitle">
+    <h2 id="hkTitle">Hapus kode?</h2>
+    <p id="hkText">Kode akan dihapus permanen dan tidak bisa dikembalikan.</p>
     <div class="actions">
       <button class="btn" type="button" data-close>Batal</button>
-      <button class="btn danger" type="button" id="pzGo" disabled>Hapus permanen</button>
+      <button class="btn danger" type="button" id="hkGo">Hapus permanen</button>
     </div>
+  </div>
+</div>
+
+<!-- Hapus kode lewat mini-puzzle selang + tabung (langkah 2, konfirmasi akhir, layar penuh) -->
+<div class="overlay pzOverlay" id="ovPuzzle" hidden>
+  <button class="pzCancel" type="button" id="pzCancel" aria-label="Batal">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+  </button>
+  <div class="pzFull" id="pzStage">
+    <p class="pzLabel" id="pzSub">Pasang selang ke tabung</p>
+    <svg class="pzSvg" id="pzSvg" viewBox="0 0 300 190" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="pzHoseGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#4a525a"/>
+          <stop offset="1" stop-color="#1b1f23"/>
+        </linearGradient>
+      </defs>
+      <path class="pzHose" id="pzHose" d="" />
+      <path class="pzHoseShine" id="pzHoseShine" d="" />
+      <g class="pzTank" id="pzTank" transform="translate(196,38)">
+        <rect x="16" y="-2" width="38" height="22" rx="8" class="pzTankTop"/>
+        <circle cx="35" cy="76" r="50" class="pzTankBody"/>
+        <circle cx="24" cy="58" r="16" class="pzTankShine"/>
+        <g class="pzFace">
+          <circle class="pzEye" cx="20" cy="76" r="4.5"/>
+          <circle class="pzEye" cx="50" cy="76" r="4.5"/>
+          <path class="pzMouth" d="M20 92 Q35 102 50 92"/>
+        </g>
+        <circle class="pzValveRing" id="pzValveRing" cx="35" cy="14" r="17"/>
+        <circle class="pzValve" cx="35" cy="14" r="9"/>
+      </g>
+      <g class="pzReg" id="pzReg" transform="translate(18,168)">
+        <circle class="pzRegHandle" cx="-20" cy="10" r="9"/>
+        <circle class="pzRegBody" r="23"/>
+        <circle class="pzRegDial" r="10"/>
+        <circle class="pzRegDialMark" cx="0" cy="-6" r="2"/>
+      </g>
+      <circle class="pzHit" id="pzHit" r="32" cx="18" cy="168"/>
+    </svg>
+    <p class="err pzErr" id="pzErr" role="alert"></p>
   </div>
 </div>
 
@@ -3439,9 +3462,16 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
     openHapusBase('pinjaman', l.id, 'Hapus pinjaman ' + l.name + '?',
       'Semua kode pinjaman dari ' + l.sumberName + ' dan angka salinnya dihapus. Kode asli ' + l.sumberName + ' tidak berubah. Masukkan kode hapus untuk melanjutkan.');
   }
+  var hkId = null, hkPinjaman = false, hkCode = '';
   function openHapusKode(c, p) {
-    openPuzzleHapus(c.id, p.kind === 'j', c.code);
+    hkId = c.id; hkPinjaman = (p.kind === 'j'); hkCode = c.code;
+    $('hkText').innerHTML = 'Kode <strong>' + hkCode + '</strong> akan dihapus permanen dan tidak bisa dikembalikan.';
+    openOv('ovHapusKodeConfirm');
   }
+  $('hkGo').addEventListener('click', function () {
+    closeOv('ovHapusKodeConfirm');
+    openPuzzleHapus(hkId, hkPinjaman, hkCode);
+  });
   $('hapusPjBtn').addEventListener('click', function () { var l = LMAP[curId]; if (l) openHapusPinjaman(l); });
   $('hapusForm').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -3486,14 +3516,16 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
     });
   });
 
-  /* ---------- Hapus kode lewat mini-puzzle selang + tabung (tanpa PIN) ---------- */
+  /* ---------- Hapus kode lewat mini-puzzle selang + tabung (tanpa PIN, konfirmasi akhir) ---------- */
   (function () {
     var svg = $('pzSvg'), reg = $('pzReg'), hose = $('pzHose'), shine = $('pzHoseShine'),
-      valveRing = $('pzValveRing'), tank = $('pzTank'), hit = $('pzHit'), goBtn = $('pzGo');
-    var HOME = { x: 62, y: 118 };
+      valveRing = $('pzValveRing'), tank = $('pzTank'), hit = $('pzHit'), cancelBtn = $('pzCancel');
+    var HOME = { x: 18, y: 168 }; /* posisi istirahat: pinggir layar */
     var TIP_LOCAL = { x: -20, y: 10 };
     var VALVE_ABS = { x: 196 + 35, y: 38 + 14 };
-    var regPos = { x: HOME.x, y: HOME.y };
+    var XMIN = 20, XMAX = 266, YMIN = 20, YMAX = 176;
+    var target = { x: HOME.x, y: HOME.y };  /* posisi mentah mengikuti pointer */
+    var pos = { x: HOME.x, y: HOME.y };     /* posisi tampilan: mengekor target dengan jeda (efek gravitasi/ayun) */
     var dragging = false, connected = false, pzId = null, pzPinjaman = false, raf = 0;
 
     function pt(clientX, clientY) {
@@ -3502,49 +3534,81 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
       var r = p.matrixTransform(m.inverse());
       return { x: r.x, y: r.y };
     }
-    function tipAbs() { return { x: regPos.x + TIP_LOCAL.x, y: regPos.y + TIP_LOCAL.y }; }
+    function tipAbs() { return { x: pos.x + TIP_LOCAL.x, y: pos.y + TIP_LOCAL.y }; }
     function drawHose() {
       var a = tipAbs(), b = VALVE_ABS;
       var dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy);
-      var sag = Math.min(46, 14 + dist * .16);
-      var c1x = a.x + dx * .3, c1y = a.y + dy * .3 + sag;
-      var c2x = a.x + dx * .72, c2y = a.y + dy * .72 + sag * .7;
+      var lag = pos.x - target.x; /* seberapa jauh posisi tampilan masih mengejar target -> dipakai utk ayunan */
+      var swing = Math.max(-28, Math.min(28, lag * 1.8));
+      var sag = Math.min(50, 16 + dist * .16);
+      var c1x = a.x + dx * .3 + swing * .5, c1y = a.y + dy * .3 + sag;
+      var c2x = a.x + dx * .72 + swing * .2, c2y = a.y + dy * .72 + sag * .7;
       var d = 'M ' + a.x + ' ' + a.y + ' C ' + c1x + ' ' + c1y + ' ' + c2x + ' ' + c2y + ' ' + b.x + ' ' + b.y;
       hose.setAttribute('d', d); shine.setAttribute('d', d);
       var near = dist < 30;
       valveRing.classList.toggle('near', near && !connected);
     }
-    function applyReg() { reg.setAttribute('transform', 'translate(' + regPos.x + ',' + regPos.y + ')'); hit.setAttribute('cx', regPos.x); hit.setAttribute('cy', regPos.y); drawHose(); }
+    function applyReg() { reg.setAttribute('transform', 'translate(' + pos.x + ',' + pos.y + ')'); hit.setAttribute('cx', pos.x); hit.setAttribute('cy', pos.y); drawHose(); }
     function setConnected(on) {
       connected = on;
       svg.classList.toggle('connected', on);
-      goBtn.disabled = !on;
-      $('pzSub').textContent = on ? 'Tersambung! Tekan "Hapus permanen" untuk melanjutkan.' : 'Pasang selang ke tabung untuk konfirmasi';
+      $('pzSub').textContent = on ? 'Tersambung…' : 'Pasang selang ke tabung';
     }
+    function cancelAnim() { if (raf) { cancelAnimationFrame(raf); raf = 0; } }
     function resetPuzzle() {
-      regPos.x = HOME.x; regPos.y = HOME.y; applyReg();
-      setConnected(false); reg.classList.remove('bounce'); $('pzErr').textContent = '';
+      cancelAnim(); dragging = false; reg.classList.remove('drag', 'bounce');
+      target.x = pos.x = HOME.x; target.y = pos.y = HOME.y;
+      applyReg();
+      setConnected(false); $('pzErr').textContent = '';
+    }
+
+    /* mengikuti pointer dengan jeda (gravitasi/ayun), berjalan selama drag */
+    function followLoop() {
+      var ease = .32;
+      pos.x += (target.x - pos.x) * ease;
+      pos.y += (target.y - pos.y) * ease;
+      applyReg();
+      if (dragging) raf = requestAnimationFrame(followLoop); else raf = 0;
     }
     function onMove(e) {
       if (!dragging) return;
       var p = pt(e.clientX, e.clientY);
-      regPos.x = Math.max(20, Math.min(266, p.x));
-      regPos.y = Math.max(20, Math.min(176, p.y));
-      applyReg();
+      target.x = Math.max(XMIN, Math.min(XMAX, p.x));
+      target.y = Math.max(YMIN, Math.min(YMAX, p.y));
+    }
+    /* lepas tidak pas: jepretan elastis (pegas) kembali ke posisi semula, dengan overshoot/ayunan */
+    function springBack() {
+      var vx = (target.x - pos.x) * .4, vy = (target.y - pos.y) * .4;
+      var k = .17, damping = .76, n = 0;
+      function step() {
+        var ax = (HOME.x - pos.x) * k, ay = (HOME.y - pos.y) * k;
+        vx = (vx + ax) * damping; vy = (vy + ay) * damping;
+        pos.x += vx; pos.y += vy; target.x = pos.x; target.y = pos.y;
+        applyReg();
+        n++;
+        if (n < 120 && (Math.abs(vx) > .12 || Math.abs(vy) > .12 || Math.hypot(pos.x - HOME.x, pos.y - HOME.y) > .25)) {
+          raf = requestAnimationFrame(step);
+        } else {
+          pos.x = target.x = HOME.x; pos.y = target.y = HOME.y; applyReg(); raf = 0;
+        }
+      }
+      cancelAnim(); step();
     }
     function onUp() {
       if (!dragging) return;
       dragging = false; reg.classList.remove('drag');
+      cancelAnim();
       var a = tipAbs(), dist = Math.hypot(VALVE_ABS.x - a.x, VALVE_ABS.y - a.y);
       if (dist < 30) {
-        regPos.x = VALVE_ABS.x - TIP_LOCAL.x; regPos.y = VALVE_ABS.y - TIP_LOCAL.y;
+        pos.x = target.x = VALVE_ABS.x - TIP_LOCAL.x; pos.y = target.y = VALVE_ABS.y - TIP_LOCAL.y;
         applyReg();
-        reg.style.setProperty('--tx', regPos.x + 'px'); reg.style.setProperty('--ty', regPos.y + 'px');
+        reg.style.setProperty('--tx', pos.x + 'px'); reg.style.setProperty('--ty', pos.y + 'px');
         reg.classList.add('bounce'); tank.classList.add('happy');
         setTimeout(function () { tank.classList.remove('happy'); }, 700);
         setConnected(true);
+        doHapus();
       } else {
-        regPos.x = HOME.x; regPos.y = HOME.y; applyReg();
+        springBack();
       }
     }
     reg.addEventListener('pointerdown', function (e) {
@@ -3552,26 +3616,23 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
       dragging = true; reg.classList.add('drag');
       try { reg.setPointerCapture(e.pointerId); } catch (err) {}
       onMove(e);
+      cancelAnim(); raf = requestAnimationFrame(followLoop);
     });
     hit.addEventListener('pointerdown', function (e) {
       if (connected) return;
       dragging = true; reg.classList.add('drag');
       try { hit.setPointerCapture(e.pointerId); } catch (err) {}
       onMove(e);
+      cancelAnim(); raf = requestAnimationFrame(followLoop);
     });
     svg.addEventListener('pointermove', onMove);
     svg.addEventListener('pointerup', onUp);
     svg.addEventListener('pointercancel', onUp);
     applyReg();
 
-    window.openPuzzleHapus = function (id, isPinjaman, codeText) {
-      pzId = id; pzPinjaman = isPinjaman;
-      $('pzTitle').textContent = 'Hapus kode ' + codeText + '?';
-      resetPuzzle();
-      openOv('ovPuzzle');
-    };
-    $('pzGo').addEventListener('click', function () {
-      if (!connected || !pzId) return;
+    /* menyambungkan selang = konfirmasi akhir; langsung memicu hapus, tanpa tombol tambahan */
+    function doHapus() {
+      if (!pzId) return;
       guarded(async function () {
         var r = await sb.rpc('hapus_kode_puzzle', { p_id: pzId, p_pinjaman: pzPinjaman });
         if (r.error) throw r.error;
@@ -3582,7 +3643,14 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
         renderDetail();
         toast('Kode dihapus');
       });
-    });
+    }
+
+    window.openPuzzleHapus = function (id, isPinjaman) {
+      pzId = id; pzPinjaman = isPinjaman;
+      resetPuzzle();
+      openOv('ovPuzzle');
+    };
+    cancelBtn.addEventListener('click', function () { cancelAnim(); dragging = false; closeOv('ovPuzzle'); });
   })();
 
   /* ---------- Reset bulan baru (semua pangkalan), khusus master ---------- */
@@ -3675,7 +3743,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
   });
 
   /* ---------- Overlay ---------- */
-  var ORDER = ['ovFreeze', 'ovPsBayar', 'ovPsLunas', 'ovPsLogin', 'ovDone', 'ovDeact', 'ovHapus', 'ovPuzzle', 'ovResetBulan', 'ovPick', 'ovConfirm', 'ovReset', 'ovBackupCode', 'ovInput', 'ovHasil', 'ovPang', 'ovPinjam', 'ovScAdj', 'ovRtEks', 'ovRtCal', 'ovTmForm', 'ovTmTplForm'];
+  var ORDER = ['ovFreeze', 'ovPsBayar', 'ovPsLunas', 'ovPsLogin', 'ovDone', 'ovDeact', 'ovHapus', 'ovHapusKodeConfirm', 'ovPuzzle', 'ovResetBulan', 'ovPick', 'ovConfirm', 'ovReset', 'ovBackupCode', 'ovInput', 'ovHasil', 'ovPang', 'ovPinjam', 'ovScAdj', 'ovRtEks', 'ovRtCal', 'ovTmForm', 'ovTmTplForm'];
   function openOv(id) { $(id).hidden = false; }
   function closeOv(id) { $(id).hidden = true; if (id === 'ovConfirm') pendingCopy = null; }
   Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (b) {
