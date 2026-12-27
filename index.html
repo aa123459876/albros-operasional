@@ -2432,33 +2432,45 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
     }, 280);
   }
 
-  async function startApp() {
+  // fresh: true = baru saja login (tampilkan layar intro/progress). false = sesi lama dilanjutkan
+  // (mis. buka ulang tab) — langsung tampilkan app, jangan buat orang menunggu data pelanggan lagi.
+  // knownIsMaster: kalau pemanggil (boot()) sudah tahu hasilnya, lewatkan supaya is_master() tidak
+  // dipanggil dua kali untuk sesi yang sama.
+  async function startApp(fresh, knownIsMaster) {
+    if (fresh === undefined) fresh = true;
     $('login').hidden = true;
     document.body.classList.remove('login-light');
     $('appRoot').hidden = false;
-    introShow();
+    if (fresh) introShow();
     setLive('connecting');
     curState = { v: 'home', id: null, d: 0 };
     homeIntro();
     go('home', null, 'replace');
     history.pushState(curState, ''); /* entri cadangan: tombol kembali di menu utama menutup kotak dulu */
-    dbg('startApp: mulai');
+    dbg('startApp: mulai (fresh=' + fresh + ')');
     idleStart();
     // Jalankan sejajar (bukan berurutan): kalau salah satu macet/timeout, yang lain tetap jalan.
     subscribe();
     var loadP = loadAll().then(function () { dbg('startApp: loadAll selesai, pangkalan=' + DB.pangkalan.length); })
       .catch(function (e) { console.error(e); dbg('startApp: loadAll GAGAL: ' + (e && e.message)); toast('Gagal memuat data. Periksa koneksi lalu muat ulang.', true); });
-    var masterP = withTimeout(sb.rpc('is_master'), 12000)
-      .catch(function (e) { dbg('startApp: is_master GAGAL/timeout: ' + (e && e.message)); return { data: false }; })
-      .then(function (mr) {
-        isMaster = !!(mr && mr.data === true);
-        dbg('startApp: isMaster = ' + isMaster);
-        $('resetGearBtn').hidden = !isMaster;
-        if (isMaster) { gMasterSubscribe(); gMasterLoad().catch(function (e) { dbg('startApp: gMasterLoad GAGAL: ' + (e && e.message)); }); } else { gMasterUnsub(); }
-      });
+    function applyMaster(on) {
+      isMaster = !!on;
+      dbg('startApp: isMaster = ' + isMaster);
+      $('resetGearBtn').hidden = !isMaster;
+      if (isMaster) { gMasterSubscribe(); gMasterLoad().catch(function (e) { dbg('startApp: gMasterLoad GAGAL: ' + (e && e.message)); }); } else { gMasterUnsub(); }
+    }
+    var masterP;
+    if (knownIsMaster !== undefined) {
+      applyMaster(knownIsMaster);
+      masterP = Promise.resolve();
+    } else {
+      masterP = withTimeout(sb.rpc('is_master'), 12000)
+        .catch(function (e) { dbg('startApp: is_master GAGAL/timeout: ' + (e && e.message)); return { data: false }; })
+        .then(function (mr) { applyMaster(mr && mr.data === true); });
+    }
     await Promise.all([loadP, masterP]);
     dbg('startApp: selesai');
-    introFinish();
+    if (fresh) introFinish();
   }
   function stopApp() {
     psWipe();
@@ -6967,10 +6979,12 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
     if (r && r.data && r.data.session) {
       var mr = await withTimeout(sb.rpc('is_master'), 12000).catch(function (e) { dbg('boot: is_master GAGAL/timeout: ' + (e && e.message)); return { data: false }; });
       dbg('boot: is_master = ' + JSON.stringify(mr && mr.data) + (mr && mr.error ? ' error=' + mr.error.message : ''));
-      if (mr && mr.data === true) { dbg('boot: masuk sebagai master, panggil startApp()'); startApp(); return; }
+      // fresh=false: ini sesi lama yang dilanjutkan (bukan login baru), jadi langsung masuk
+      // tanpa layar intro/progress — tidak perlu menunggu "data pelanggan" seperti saat login baru.
+      if (mr && mr.data === true) { dbg('boot: masuk sebagai master, panggil startApp()'); startApp(false, true); return; }
       var pr = await withTimeout(sb.rpc('tamu_perpanjang'), 12000).catch(function (e) { dbg('boot: tamu_perpanjang GAGAL/timeout: ' + (e && e.message)); return { data: false }; });
       dbg('boot: tamu_perpanjang = ' + JSON.stringify(pr && pr.data));
-      if (pr && pr.data === true) { dbg('boot: sesi tamu masih aktif, panggil startApp()'); startApp(); return; }
+      if (pr && pr.data === true) { dbg('boot: sesi tamu masih aktif, panggil startApp()'); startApp(false, false); return; }
     }
     dbg('boot: tidak ada sesi aktif, tampilkan gate login');
     showLogin();
