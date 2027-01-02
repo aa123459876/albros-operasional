@@ -3676,7 +3676,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
   $('rbGo').addEventListener('click', function () {
     guarded(async function () {
       var r = await sb.rpc('reset_bulan_baru');
-      if (r.error) throw r.error;
+      if (r.error) { dbg('reset_bulan_baru GAGAL: ' + (r.error.message || '') + ' | detail: ' + (r.error.details || '') + ' | hint: ' + (r.error.hint || '') + ' | code: ' + (r.error.code || '')); $('rbErr').textContent = 'Gagal di server: ' + (r.error.message || 'tidak diketahui') + '. Tambahkan ?debug=1 di URL untuk detail lengkap.'; return; }
       var d = r.data || {};
       if (d.status !== 'ok') { $('rbErr').textContent = d.status === 'bukan_master' ? 'Hanya master yang bisa melakukan ini.' : 'Gagal. Coba lagi.'; return; }
       closeOv('ovResetBulan');
