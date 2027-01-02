@@ -1991,7 +1991,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
 <div class="overlay" id="ovResetBulan" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="rbTitle">
     <h2 id="rbTitle">Reset bulan baru?</h2>
-    <p>Angka salinan semua kode di semua pangkalan jadi 0, dan semua kode yang dibekukan/dilimit dibuka lagi — seperti kondisi awal. Kode yang ditandai <strong>Mikro</strong> dilewati, tidak ikut berubah. Tindakan ini tidak bisa dibatalkan.</p>
+    <p>Angka salinan semua kode di semua pangkalan jadi 0, dan semua kode yang dibekukan/dilimit dibuka lagi — seperti kondisi awal. Kode yang ditandai <strong>Mikro</strong> dilewati, tidak ikut berubah. Semua <strong>pinjaman data pelanggan</strong> akan dihapus total (bukan sekadar dibuka) agar pangkalan bisa meminjam ulang atau membuat pinjaman baru. Tindakan ini tidak bisa dibatalkan.</p>
     <p class="err" id="rbErr" role="alert"></p>
     <div class="actions">
       <button class="btn" type="button" data-close>Batal</button>
@@ -3681,7 +3681,7 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
       if (d.status !== 'ok') { $('rbErr').textContent = d.status === 'bukan_master' ? 'Hanya master yang bisa melakukan ini.' : 'Gagal. Coba lagi.'; return; }
       closeOv('ovResetBulan');
       $('resetWarnBtn').hidden = true; $('resetGearBtn').setAttribute('aria-expanded', 'false'); $('resetGearBtn').classList.remove('spin');
-      toast(d.kode_direset + ' kode direset, ' + d.pinjaman_dibuka + ' pinjaman dibuka' + (d.mikro_dilewati ? ', ' + d.mikro_dilewati + ' mikro dilewati' : ''));
+      toast(d.kode_direset + ' kode direset, ' + d.pinjaman_dihapus + ' pinjaman dihapus' + (d.mikro_dilewati ? ', ' + d.mikro_dilewati + ' mikro dilewati' : ''));
       loadAll().catch(function () {});
     });
   });
