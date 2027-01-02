@@ -6781,7 +6781,11 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
       if (!sb) { $('gateAskErr').textContent = 'Koneksi belum siap. Muat ulang halaman.'; return; }
       try { localStorage.setItem('gateNama', nama); } catch (e) {}
       $('gateAskBtn').disabled = true;
-      try {
+      // Kirim permintaan; kalau gagal karena sesi lama yang "nyangkut"/rusak di perangkat ini
+      // (ada sesi tersimpan tapi sudah tidak valid lagi -- mis. akun tamu lama yang sudah
+      // dibersihkan server), bersihkan sesi lokal lalu coba sekali lagi dengan identitas baru,
+      // supaya perangkat bisa pulih sendiri tanpa harus hapus data browser manual.
+      async function kirimPermintaan() {
         var sess = await sb.auth.getSession();
         if (!sess.data.session) {
           var a = await sb.auth.signInAnonymously();
@@ -6789,7 +6793,19 @@ body[data-area="app"] .pstext, body[data-area="app"] .field { border-radius: 14p
         }
         var ins = await sb.from('permintaan_token').insert({ nama: nama }).select().single();
         if (ins.error) throw ins.error;
-        gReq = ins.data;
+        if (!ins.data) throw new Error('Data permintaan tidak diterima dari server.');
+        return ins.data;
+      }
+      try {
+        var data;
+        try {
+          data = await kirimPermintaan();
+        } catch (e1) {
+          dbg('gateAsk: percobaan pertama gagal (' + (e1 && e1.message) + '), bersihkan sesi lokal & coba lagi');
+          try { await sb.auth.signOut({ scope: 'local' }); } catch (eo) {}
+          data = await kirimPermintaan();
+        }
+        gReq = data;
         $('gateWaitMsg').textContent = 'Menunggu persetujuan…';
         $('gateKode').value = ''; $('gateCodeErr').textContent = '';
         gShowStage('wait');
